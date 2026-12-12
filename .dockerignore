@@ -5,6 +5,7 @@ deployment
 save
 *.backup
 *.png
+!icons/*.png
 *.jpg
 image_digest.txt
 Makefile
