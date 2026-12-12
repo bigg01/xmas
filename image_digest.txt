@@ -1,1 +1,1 @@
-docker.io/bigg01/santa@sha256:e9ae952de029f6b1f8de728896a064e5de2ab661f733b61fbe6c881bd040fcbf
+ghcr.io/bigg01/santa@sha256:3dd40a7505a84dcaeb685f4fdd0d61b6c45393b545d3c72a9e7a351e38e031a9

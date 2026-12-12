@@ -1,0 +1,12 @@
+.git
+.claude
+backend
+deployment
+save
+*.backup
+*.png
+*.jpg
+image_digest.txt
+Makefile
+*.md
+.push-digest

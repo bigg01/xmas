@@ -1,11 +1,17 @@
-# Use the official Nginx unprivileged image as the base image
+# Stage 1: stamp the build version into the page (cache-busts game.js too)
+FROM docker.io/library/alpine:3 AS build
+ARG VERSION=dev
+WORKDIR /site
+COPY index.html game.js ./
+COPY classic ./classic
+RUN sed -i \
+      -e "s|game.js?v=[^\"]*|game.js?v=${VERSION}|" \
+      -e "s|\(<span id=\"version\">[^<]*\)</span>|\1 · ${VERSION}</span>|" \
+      index.html
+
+# Stage 2: serve the static files with unprivileged nginx on port 8080
 FROM docker.io/nginxinc/nginx-unprivileged:alpine
-
-# Copy the game files to the Nginx HTML directory
-COPY . /usr/share/nginx/html
-
-# Expose port 8080 (default for unprivileged Nginx)
+LABEL org.opencontainers.image.source="https://github.com/bigg01/xmas"
+COPY --from=build /site /usr/share/nginx/html
 EXPOSE 8080
-
-# Start Nginx server
 CMD ["nginx", "-g", "daemon off;"]

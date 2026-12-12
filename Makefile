@@ -1,73 +1,103 @@
-# Frontend configuration
-DOCKER_IMAGE=docker.io/bigg01/santa:latest
-NAMESPACE=santa
-DEPLOYMENT_NAME=santa-claus-game
-VERSION=latest
+# ---------------------------------------------------------------------------
+# Christchindlis Guetzli-Jagd – build & deploy
+#
+#   make all                      build, push, pin digest, deploy frontend
+#   make backend-all              same for the Go leaderboard backend
+#   make full-deploy              both
+#
+# Target cluster: uses the current kubectl context unless you pass one, e.g.
+#   make all KUBECONFIG=~/.kube/talos.yaml KUBE_CONTEXT=admin@talos
+# ---------------------------------------------------------------------------
 
-# Backend configuration
-BACKEND_IMAGE=docker.io/bigg01/santa-backend:latest
-BACKEND_DEPLOYMENT_NAME=santa-backend
-BACKEND_PORT=8080
+REGISTRY        ?= ghcr.io/bigg01
+NAMESPACE       ?= santa
 
-# Frontend targets
+# Version stamped into the page footer and used as image tag: <git sha>[-dirty]-<timestamp>
+VERSION         ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)$(shell git diff --quiet 2>/dev/null || echo -dirty)-$(shell date +%Y%m%d%H%M)
+
+# Frontend
+IMAGE_REPO      = $(REGISTRY)/santa
+DOCKER_IMAGE    = $(IMAGE_REPO):latest
+DEPLOYMENT_NAME = santa-claus-game
+
+# Backend
+BACKEND_REPO            = $(REGISTRY)/santa-backend
+BACKEND_IMAGE           = $(BACKEND_REPO):latest
+BACKEND_DEPLOYMENT_NAME = santa-backend
+BACKEND_PORT           ?= 8080
+
+KUBECTL = kubectl $(if $(KUBECONFIG),--kubeconfig $(KUBECONFIG)) $(if $(KUBE_CONTEXT),--context $(KUBE_CONTEXT))
+
+.PHONY: namespace docker-build docker-push get-digest update-deployment apply docker-run \
+        backend-build backend-push backend-get-digest backend-update-deployment backend-apply \
+        backend-run backend-docker-run all backend-all full-deploy scale backend-scale status
+
+# ---------------------------------------------------------------- frontend --
 docker-build:
-	@docker build -t $(DOCKER_IMAGE) .
+	docker build --build-arg VERSION=$(VERSION) -t $(DOCKER_IMAGE) -t $(IMAGE_REPO):$(VERSION) .
 
+# The digest must come from the push itself: podman re-compresses layers on push,
+# so the local RepoDigests value does not exist in the registry.
 docker-push:
-	@docker push $(DOCKER_IMAGE)
+	docker push --digestfile .push-digest $(DOCKER_IMAGE)
+	docker push $(IMAGE_REPO):$(VERSION)
+	echo "$(IMAGE_REPO)@$$(cat .push-digest)" > image_digest.txt && rm -f .push-digest
 
 get-digest:
-	@docker inspect --format='{{index .RepoDigests 0}}' $(DOCKER_IMAGE) > image_digest.txt
+	@echo "Pinned: $$(cat image_digest.txt)"
 
+# Pin the deployment to the exact pushed digest (works whether the manifest
+# currently has :latest or an older @sha256 digest) so `apply` triggers a rollout.
 update-deployment:
-	@sed -i 's|image: $(DOCKER_IMAGE)@sha256:[a-f0-9]*|image: $(shell cat image_digest.txt)|' deployment/deployment.yaml
+	sed -i -E 's|image: $(IMAGE_REPO)[:@][^[:space:]]*|image: '"$$(cat image_digest.txt)"'|' deployment/deployment.yaml
 
-update-html:
-	@digest=$(cat image_digest.txt); \
-	#digest_last4=$${digest: -4}; \
-	sed -i "s|<span id=\"version\">.*</span>|<span id=\"version\">Version: ${digest}</span>|" index.html
+namespace:
+	$(KUBECTL) create namespace $(NAMESPACE) --dry-run=client -o yaml | $(KUBECTL) apply -f -
 
-apply:
-	@sed -i 's|image: $(DOCKER_IMAGE)@sha256:[a-f0-9]*|image: $(shell cat image_digest.txt)|' deployment/deployment.yaml
-	@kubectl apply -f deployment/
-	@kubectl scale deployment/$(DEPLOYMENT_NAME) --replicas=2 -n $(NAMESPACE)
+apply: namespace update-deployment
+	$(KUBECTL) apply -f deployment/svc.yaml -f deployment/deployment.yaml -f deployment/ingress.yaml
+	$(KUBECTL) rollout status deployment/$(DEPLOYMENT_NAME) -n $(NAMESPACE) --timeout=180s
 
 docker-run:
-	@docker run -p 8081:8080 $(DOCKER_IMAGE)
+	docker run --rm -p 8081:8080 $(DOCKER_IMAGE)
 
-# Backend targets
+# ----------------------------------------------------------------- backend --
 backend-build:
-	@cd backend && docker build -t $(BACKEND_IMAGE) .
+	cd backend && docker build -t $(BACKEND_IMAGE) -t $(BACKEND_REPO):$(VERSION) .
 
 backend-push:
-	@docker push $(BACKEND_IMAGE)
+	docker push --digestfile .push-digest $(BACKEND_IMAGE)
+	docker push $(BACKEND_REPO):$(VERSION)
+	echo "$(BACKEND_REPO)@$$(cat .push-digest)" > backend/image_digest.txt && rm -f .push-digest
 
 backend-get-digest:
-	@docker inspect --format='{{index .RepoDigests 0}}' $(BACKEND_IMAGE) > backend/image_digest.txt
+	@echo "Pinned: $$(cat backend/image_digest.txt)"
 
 backend-update-deployment:
-	@sed -i 's|image: $(BACKEND_IMAGE)@sha256:[a-f0-9]*|image: $(shell cat backend/image_digest.txt)|' deployment/backend-deployment.yaml
+	sed -i -E 's|image: $(BACKEND_REPO)[:@][^[:space:]]*|image: '"$$(cat backend/image_digest.txt)"'|' deployment/backend-deployment.yaml
 
-backend-apply:
-	@sed -i 's|image: $(BACKEND_IMAGE)@sha256:[a-f0-9]*|image: $(shell cat backend/image_digest.txt)|' deployment/backend-deployment.yaml
-	@kubectl apply -f deployment/backend-deployment.yaml
-	@kubectl apply -f deployment/backend-svc.yaml
+backend-apply: namespace backend-update-deployment
+	$(KUBECTL) apply -f deployment/backend-pvc.yaml -f deployment/backend-deployment.yaml -f deployment/backend-svc.yaml
+	$(KUBECTL) rollout status deployment/$(BACKEND_DEPLOYMENT_NAME) -n $(NAMESPACE) --timeout=180s
 
 backend-run:
-	@cd backend && go run main.go
+	cd backend && go run main.go
 
 backend-docker-run:
-	@docker run -p $(BACKEND_PORT):8080 $(BACKEND_IMAGE)
+	docker run --rm -p $(BACKEND_PORT):8080 $(BACKEND_IMAGE)
 
-# Combined targets
-all: docker-build docker-push get-digest update-html update-deployment apply
+# ---------------------------------------------------------------- combined --
+all: docker-build docker-push get-digest apply
 
-backend-all: backend-build backend-push backend-get-digest backend-update-deployment backend-apply
+backend-all: backend-build backend-push backend-get-digest backend-apply
 
 full-deploy: all backend-all
 
 scale:
-	@kubectl scale deployment/$(DEPLOYMENT_NAME) --replicas=$(REPLICAS) -n $(NAMESPACE)
+	$(KUBECTL) scale deployment/$(DEPLOYMENT_NAME) --replicas=$(REPLICAS) -n $(NAMESPACE)
 
 backend-scale:
-	@kubectl scale deployment/$(BACKEND_DEPLOYMENT_NAME) --replicas=$(REPLICAS) -n $(NAMESPACE)
+	$(KUBECTL) scale deployment/$(BACKEND_DEPLOYMENT_NAME) --replicas=$(REPLICAS) -n $(NAMESPACE)
+
+status:
+	$(KUBECTL) get deploy,pods,svc,ingress,pvc -n $(NAMESPACE) -o wide

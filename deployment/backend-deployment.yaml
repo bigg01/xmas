@@ -6,7 +6,9 @@ metadata:
   labels:
     app: santa-backend
 spec:
-  replicas: 1
+  replicas: 1          # single RWO volume: keep at 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: santa-backend
@@ -15,9 +17,21 @@ spec:
       labels:
         app: santa-backend
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: santa-backend
-        image: docker.io/bigg01/santa-backend:latest
+        image: ghcr.io/bigg01/santa-backend@sha256:6f97d3030be64e805225a9f8fba3ab3605152265277008f012dfe4eb3ae3ccb4
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
         ports:
         - containerPort: 8080
           name: http
@@ -33,13 +47,13 @@ spec:
             cpu: "200m"
         livenessProbe:
           httpGet:
-            path: /api/scores
+            path: /api/health
             port: 8080
           initialDelaySeconds: 1
           periodSeconds: 5
         readinessProbe:
           httpGet:
-            path: /api/scores
+            path: /api/health
             port: 8080
           initialDelaySeconds: 1
           periodSeconds: 5

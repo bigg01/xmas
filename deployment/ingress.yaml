@@ -3,34 +3,25 @@ kind: Ingress
 metadata:
   name: santa-claus-game
   namespace: santa
-  annotations:
-    # --- CRITICAL CHANGE: The rewrite-target has been REMOVED. ---
-    # The Ingress will now pass the full path (/api/...) to the backend.
-
-    # CORS annotations are correct and kept
-    nginx.ingress.kubernetes.io/enable-cors: "true"
-    nginx.ingress.kubernetes.io/cors-allow-origin: "*"
-    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, OPTIONS"
-    nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization"
-
+  # Traefik serves this on all its entrypoints by default. No CORS annotations
+  # needed: the Go backend sets CORS headers and the game calls /api on the same host.
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
-  - host: santa.apps.g01.containerize.ch
+  - host: xmas.apps.g01.talos.local
     http:
       paths:
-      # Backend API routes
-      - path: /api # Simpler path for prefix matching
-        pathType: Prefix # Use Prefix to match /api, /api/, /api/users, etc.
+      # Backend API: full path (/api/...) is passed through unchanged
+      - path: /api
+        pathType: Prefix
         backend:
           service:
             name: santa-backend
             port:
               number: 8080
-              
-      # Frontend routes (default)
+      # Frontend (default)
       - path: /
-        pathType: Prefix 
+        pathType: Prefix
         backend:
           service:
             name: santa-claus-game

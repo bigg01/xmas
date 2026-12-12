@@ -4,7 +4,7 @@ metadata:
   name: santa-claus-game
   namespace: santa
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: santa-claus-game
@@ -13,10 +13,22 @@ spec:
       labels:
         app: santa-claus-game
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: santa-claus-game
-        image: docker.io/bigg01/santa:latest
+        image: ghcr.io/bigg01/santa@sha256:3dd40a7505a84dcaeb685f4fdd0d61b6c45393b545d3c72a9e7a351e38e031a9
         imagePullPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop: ["ALL"]
         resources:
           requests:
             memory: "128Mi"

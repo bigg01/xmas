@@ -5,6 +5,8 @@ metadata:
   name: santa-backend-pvc
   namespace: santa
 spec:
+  # Proxmox CSI volume: follows the pod to any node (local-path would pin it to one)
+  storageClassName: proxmox-data-ext4
   accessModes:
     - ReadWriteOnce
   resources:

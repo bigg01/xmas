@@ -1,0 +1,15 @@
+# Build / deploy leftovers
+.push-digest
+backend/xmas-backend
+
+# Local leaderboard data from `make backend-run`
+rankings.json
+data/
+
+# Local tooling
+.claude/settings.local.json
+node_modules/
+*.log
+.DS_Store
+.idea/
+.vscode/
