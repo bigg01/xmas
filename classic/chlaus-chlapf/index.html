@@ -21,8 +21,16 @@
     <link rel="stylesheet" href="../shared/scores.css?v=1">
     <style>
         .stage, .hud, .top, .controls { max-width: 960px; }
-        .ctl-col { display: flex; gap: 8px; align-items: center; }
-        .ctl.atk { width: 62px; height: 62px; font-size: 26px; }
+        /* touch controls: a small cross on the left, 2x2 attack buttons on the right */
+        .controls { max-width: 520px; padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px)); }
+        .pad, .atks { display: grid; gap: 6px; grid-template-rows: repeat(2, var(--b)); --b: clamp(42px, 12.5vw, 54px); }
+        .pad { grid-template-columns: repeat(3, var(--b)); }
+        .atks { grid-template-columns: repeat(2, calc(var(--b) * 1.15)); }
+        .pad .ctl, .atks .ctl { width: 100%; height: 100%; font-size: calc(var(--b) * 0.42); border-radius: 14px; }
+        .pad .up { grid-column: 2; grid-row: 1; }
+        .pad .left { grid-column: 1; grid-row: 2; }
+        .pad .right { grid-column: 3; grid-row: 2; }
+        .atks .ctl.hit { background: rgba(229, 57, 53, 0.45); border-color: rgba(255,255,255,0.45); }
         .fighters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(440px, 100%); }
         .fighter { font: inherit; border: 2px solid rgba(255,255,255,0.2); border-radius: 12px; background: rgba(255,255,255,0.06); color: #fff;
             padding: 6px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -32,7 +40,8 @@
         .fighter.on { border-color: #ffd54f; background: rgba(255,213,79,0.18); box-shadow: 0 0 12px rgba(255,213,79,0.4); }
         .modes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
         .how { font-size: 13px; }
-        .stage { min-height: min(72vh, 560px); }
+        body:not(.touch) .stage { min-height: min(72vh, 560px); }
+        @media (max-height: 700px) { body.touch .overlay p { display: none; } }
         .overlay { overflow-y: auto; justify-content: safe center; }
         body.touch .desktop-hint { display: none; }
     </style>
@@ -79,23 +88,23 @@
             </section>
         </main>
         <div class="controls">
-            <div class="ctl-col">
-                <button class="ctl" data-key="left" aria-label="Links">◀</button>
-                <button class="ctl" data-key="up" aria-label="Gumpe">▲</button>
-                <button class="ctl" data-key="right" aria-label="Rächts">▶</button>
+            <div class="pad">
+                <button class="ctl up" data-key="up" aria-label="Gumpe">▲</button>
+                <button class="ctl left" data-key="left" aria-label="Links">◀</button>
+                <button class="ctl right" data-key="right" aria-label="Rächts">▶</button>
             </div>
-            <div class="ctl-col">
-                <button class="ctl atk" data-key="block" aria-label="Blocke">🛡️</button>
-                <button class="ctl atk" data-key="punch" aria-label="Fuuscht">👊</button>
-                <button class="ctl atk" data-key="kick" aria-label="Tritt">🦶</button>
-                <button class="ctl atk" data-key="special" aria-label="Spezial">✨</button>
+            <div class="atks">
+                <button class="ctl" data-key="block" aria-label="Blocke">🛡️</button>
+                <button class="ctl" data-key="special" aria-label="Spezial">✨</button>
+                <button class="ctl hit" data-key="punch" aria-label="Fuuscht">👊</button>
+                <button class="ctl hit" data-key="kick" aria-label="Tritt">🦶</button>
             </div>
         </div>
         <div class="row" style="justify-content:center;margin:6px 0 10px"><button class="btn secondary" id="quitBtn" hidden>⏹ Ufhöre</button></div>
     </div>
     <script src="../shared/kit.js?v=3"></script>
     <script src="../shared/online.js?v=1"></script>
-    <script src="game.js?v=1"></script>
+    <script src="game.js?v=2"></script>
     <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

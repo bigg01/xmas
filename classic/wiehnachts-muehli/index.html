@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Wiehnachts-Mühli – Mühle mit Christbaumkugle, au online">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🔴 Wiehnachts-Mühli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=3">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage { flex-direction: column; gap: 10px; }
+        .mboard { position: relative; width: var(--bs); height: var(--bs); border-radius: 14px; touch-action: manipulation;
+            background: radial-gradient(circle at 50% 40%, #8d5a2b, #5d3412); box-shadow: 0 0 0 3px #ffd54f, 0 10px 30px rgba(0,0,0,0.5); }
+        .mboard svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .pt { position: absolute; width: 13%; height: 13%; transform: translate(-50%, -50%); border: none; background: none; padding: 0; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+        .pt .dot { width: 26%; height: 26%; border-radius: 50%; background: #ffe0b2; box-shadow: 0 0 0 2px rgba(0,0,0,0.25); }
+        .pt.can .dot { width: 40%; height: 40%; background: #ffd54f; box-shadow: 0 0 12px #ffd54f; }
+        .pc { width: 82%; height: 82%; border-radius: 50%; position: relative; transition: transform .15s; }
+        .pc.p0 { background: radial-gradient(circle at 35% 30%, #ff8a80, #d32f2f 55%, #7f0000); box-shadow: 0 3px 5px rgba(0,0,0,0.5); }
+        .pc.p1 { background: radial-gradient(circle at 35% 30%, #fff59d, #fbc02d 55%, #8d6e00); box-shadow: 0 3px 5px rgba(0,0,0,0.5); }
+        .pc::before { content: ''; position: absolute; left: 50%; top: -9%; width: 26%; height: 16%; transform: translateX(-50%); background: #cfd8dc; border-radius: 3px 3px 1px 1px; }
+        .pc::after { content: ''; position: absolute; left: 24%; top: 18%; width: 22%; height: 16%; border-radius: 50%; background: rgba(255,255,255,0.7); }
+        .pt.sel .pc { transform: scale(1.15); box-shadow: 0 0 0 3px #fff, 0 0 16px #ffd54f; }
+        .pt.last .pc { box-shadow: 0 0 0 2px #ffd54f, 0 3px 5px rgba(0,0,0,0.5); }
+        .pt.rm .pc { animation: shake .5s ease-in-out infinite; box-shadow: 0 0 0 3px #ff5252, 0 0 14px #ff5252; }
+        .pt.mill .pc { box-shadow: 0 0 0 3px #69f0ae, 0 0 14px #69f0ae; }
+        .pc.pop { animation: pcpop .25s ease; }
+        @keyframes pcpop { from { transform: scale(0.4); } }
+        @keyframes shake { 50% { transform: rotate(-12deg) scale(1.05); } }
+        .status { font-size: 17px; font-weight: 600; min-height: 1.4em; text-align: center; color: var(--snow); }
+        .hud .turn { color: var(--snow); }
+        .hud .turn.active { color: #69f0ae; text-shadow: 0 0 8px rgba(105,240,174,0.7); }
+        .choice { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+        .modes { display: flex; flex-direction: column; gap: 8px; width: min(280px, 100%); }
+        .modes .btn { width: 100%; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">Wiehnachts-Mühli</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label" id="n0">Du</span><span class="value turn" id="s0">9</span></div>
+            <div class="stat"><span class="label">Zug</span><span class="value" id="moves">–</span></div>
+            <div class="stat"><span class="label" id="n1">Computer</span><span class="value turn" id="s1">9</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="mboard" id="board"></div>
+            <div class="status" id="status"></div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Wiehnachts-Mühli 🔴</h2>
+                <p>Roti gäge goldigi Christbaumkugle. Zerscht setzed beidi ihri 9 Kugle, denn wird gfahre. Drü i ere Reihe sind e Mühli – denn darfsch e Kugle vom Gägner wegnäh. Mit nume no 3 Kugle darfsch springe. Wer under 3 Kugle chunnt oder nüme cha fahre, verlüürt.</p>
+                <div class="choice">
+                    <span class="label muted">Computer</span>
+                    <div class="seg" id="diffSeg"><button data-v="0">Liecht</button><button data-v="1">Mittel</button><button data-v="2">Schwär</button></div>
+                </div>
+                <div class="modes">
+                    <button class="btn" id="cpuBtn">🤖 Gäge de Computer</button>
+                    <button class="btn secondary" id="onlineBtn">🌐 Online gäge öpper</button>
+                    <button class="btn secondary" id="duoBtn">👥 Zu zweit am Grät</button>
+                </div>
+                <p class="muted" id="record"></p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Fertig!</h2>
+                <div class="big" id="overScore"></div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <button class="btn secondary" id="menuBtn">Menü</button>
+                </div>
+            </section>
+        </main>
+        <div class="row" style="justify-content:center;margin:6px 0 10px"><button class="btn secondary" id="quitBtn" hidden>⏹ Ufhöre</button></div>
+    </div>
+    <script src="../shared/kit.js?v=3"></script>
+    <script src="../shared/online.js?v=1"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>

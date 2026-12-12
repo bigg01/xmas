@@ -50,6 +50,7 @@ var knownGames = map[string]bool{
 	"guetzli-tictactoe":   true,
 	"wiehnachts-dame":     true,
 	"chlaus-chlapf":       true,
+	"wiehnachts-muehli":   true,
 }
 
 var (
