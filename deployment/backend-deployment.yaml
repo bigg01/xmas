@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: santa-backend
-        image: ghcr.io/bigg01/santa-backend@sha256:3d1656368f9d3dc62e0141c733f4c92f3309025e68a9f6d371bf03dc421a3315
+        image: ghcr.io/bigg01/santa-backend@sha256:215968b524cfaae2d77839ae78e87352d6517fec17203d3a5c3f841ed4fe163a
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
