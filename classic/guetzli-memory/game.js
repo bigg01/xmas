@@ -150,14 +150,18 @@ function finish() {
             const record = !best || game.moves < best.moves || (game.moves === best.moves && game.elapsed < best.time);
             if (record) store.set(key, { moves: game.moves, time: Math.round(game.elapsed) });
             $('overTitle').textContent = record ? 'Neue Rekord! 🎉' : 'Alli gfunde! 🎉';
-            $('overScore').textContent = `${game.moves} Züg · ${time(game.elapsed)}`;
-            $('overText').textContent = game.moves <= game.size + 2 ? 'Unglaublich – es Gedächtnis wie en Elefant!'
-                : game.moves <= game.size * 2 ? 'Super gmacht!' : 'Guet gmacht – nomal für en neue Rekord?';
+            const pts = Math.max(1, Math.round(game.size * 250 - (game.moves - game.size) * 40 - game.elapsed * 2));
+            $('overScore').textContent = `${fmt(pts)} Pünkt`;
+            $('overText').textContent = `${game.moves} Züg in ${time(game.elapsed)}. ` + (game.moves <= game.size + 2 ? 'Es Gedächtnis wie en Elefant!'
+                : game.moves <= game.size * 2 ? 'Super gmacht!' : 'Nomal für en neue Rekord?');
+            Kit.Scores.show($('overScores'), 'guetzli-memory', pts, game.size);
         } else {
             const [a, b] = game.score;
             $('overTitle').textContent = a === b ? 'Unentschiede! 🤝' : `Spieler ${a > b ? 1 : 2} gwünnt! 🏆`;
             $('overScore').textContent = `${a} : ${b}`;
             $('overText').textContent = 'Wer spielt di nächscht Rundi?';
+            $('overScores').textContent = '';
+            $('overScores').className = '';
         }
         Sound.jingle();
         showOverlay($('overOverlay'));

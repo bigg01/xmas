@@ -280,6 +280,8 @@ function checkEnd() {
             $('endScore').textContent = `${fmt(game.score)} Pünkt`;
             $('endText').textContent = game.moves ? `${game.moves} Züg übrig = ${fmt(bonus)} Bonuspünkt` : 'Grad no gschafft!';
             $('nextBtn').textContent = '▶ Wiiter';
+            $('endScores').textContent = '';
+            $('endScores').className = '';
             showOverlay($('endOverlay'));
             Sound.jingle();
             updateHud();
@@ -290,10 +292,12 @@ function checkEnd() {
         game.state = 'over';
         setTimeout(() => {
             $('endTitle').textContent = 'Kei Züg meh 😢';
-            $('endScore').textContent = `Level ${game.level}`;
-            $('endText').textContent = 'Fasch! Probier das Level nomal.';
+            $('endScore').textContent = `${fmt(game.score)} Pünkt`;
+            $('endText').textContent = `Fasch! Level ${game.level} nomal probiere?`;
             $('nextBtn').textContent = '↻ Nomal';
             showOverlay($('endOverlay'));
+            Kit.Scores.show($('endScores'), 'chugle-match', game.score, game.level);
+            game.score = game.levelStart;
             Sound.sad();
         }, 500);
         return;
@@ -515,6 +519,7 @@ for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, () 
 
 function startLevel() {
     Sound.unlock();
+    game.levelStart = game.score;
     setupLevel(game.level);
     game.state = 'anim';
     game.after = () => { game.state = 'idle'; };

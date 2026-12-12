@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"os"
 	"sort"
+	"strings"
 	"sync"
+	"unicode/utf8"
 )
 
 type Score struct {
@@ -15,27 +17,47 @@ type Score struct {
 	Level int    `json:"level"`
 }
 
-type Rankings struct {
-	Rankings []Score `json:"rankings"`
+// Store is the on-disk format: one top-10 list per game.
+// Old files only had "rankings" (the maze game); they are migrated on load.
+type Store struct {
+	Games    map[string][]Score `json:"games"`
+	Rankings []Score            `json:"rankings,omitempty"`
+}
+
+const (
+	defaultGame = "guetzli-jagd"
+	topN        = 10
+	maxScore    = 100_000_000
+	maxNameLen  = 20
+)
+
+// Games that may keep a leaderboard.
+var knownGames = map[string]bool{
+	"guetzli-jagd":        true,
+	"gschaenkli-turm":     true,
+	"guetzli-memory":      true,
+	"schlittelbahn":       true,
+	"chugle-match":        true,
+	"schneeballwurf":      true,
+	"schneeballschlacht":  true,
+	"schlittespur":        true,
+	"chlaetter-chindli":   true,
+	"grittibaenz-huepfer": true,
+	"iispalast":           true,
 }
 
 var (
-	rankings = Rankings{Rankings: []Score{}}
+	store    = Store{Games: map[string][]Score{}}
 	mu       sync.RWMutex
 	dataFile = "/app/data/rankings.json"
 )
 
 func main() {
-	// Ensure data directory exists
-	dataDir := "/app/data"
-	if err := os.MkdirAll(dataDir, 0755); err != nil {
+	if err := os.MkdirAll("/app/data", 0755); err != nil {
 		log.Printf("Warning: could not create data directory: %v", err)
 	}
+	loadStore()
 
-	// Load existing rankings from file
-	loadRankings()
-
-	// CORS middleware
 	http.HandleFunc("/api/scores", corsMiddleware(handleScores))
 	http.HandleFunc("/api/scores/reset", corsMiddleware(handleReset))
 	http.HandleFunc("/api/health", corsMiddleware(handleHealth))
@@ -44,13 +66,8 @@ func main() {
 	if port == "" {
 		port = "8080"
 	}
-
-	// Bind to all interfaces
-	addr := "0.0.0.0:" + port
-
-	log.Printf("Server starting on port %s...", port)
-	log.Printf("Data file: %s", dataFile)
-	log.Fatal(http.ListenAndServe(addr, nil))
+	log.Printf("Server starting on port %s, data file %s", port, dataFile)
+	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, nil))
 }
 
 func corsMiddleware(next http.HandlerFunc) http.HandlerFunc {
@@ -58,14 +75,27 @@ func corsMiddleware(next http.HandlerFunc) http.HandlerFunc {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-
 		if r.Method == "OPTIONS" {
 			w.WriteHeader(http.StatusOK)
 			return
 		}
-
 		next(w, r)
 	}
+}
+
+// gameParam returns the requested game ("" = default), or ok=false if unknown.
+func gameParam(r *http.Request) (string, bool) {
+	g := r.URL.Query().Get("game")
+	if g == "" {
+		return defaultGame, true
+	}
+	return g, knownGames[g] || g == "all"
+}
+
+func writeJSON(w http.ResponseWriter, v interface{}) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	json.NewEncoder(w).Encode(v)
 }
 
 func handleScores(w http.ResponseWriter, r *http.Request) {
@@ -79,42 +109,73 @@ func handleScores(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func list(game string) []Score {
+	if l := store.Games[game]; l != nil {
+		return l
+	}
+	return []Score{}
+}
+
 func getScores(w http.ResponseWriter, r *http.Request) {
+	game, ok := gameParam(r)
+	if !ok {
+		http.Error(w, "Unknown game", http.StatusBadRequest)
+		return
+	}
 	mu.RLock()
 	defer mu.RUnlock()
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(rankings)
+	if game == "all" {
+		all := map[string][]Score{}
+		for g := range knownGames {
+			all[g] = list(g)
+		}
+		writeJSON(w, map[string]interface{}{"games": all})
+		return
+	}
+	writeJSON(w, map[string]interface{}{"game": game, "rankings": list(game)})
 }
 
 func addScore(w http.ResponseWriter, r *http.Request) {
-	var newScore Score
-	if err := json.NewDecoder(r.Body).Decode(&newScore); err != nil {
+	game, ok := gameParam(r)
+	if !ok || game == "all" {
+		http.Error(w, "Unknown game", http.StatusBadRequest)
+		return
+	}
+	var s Score
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&s); err != nil {
 		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+	s.Name = cleanName(s.Name)
+	if s.Name == "" || s.Score <= 0 || s.Score > maxScore || s.Level < 0 || s.Level > 100_000 {
+		http.Error(w, "Invalid score", http.StatusBadRequest)
 		return
 	}
 
 	mu.Lock()
 	defer mu.Unlock()
-
-	// Add new score
-	rankings.Rankings = append(rankings.Rankings, newScore)
-
-	// Sort by score (descending)
-	sort.Slice(rankings.Rankings, func(i, j int) bool {
-		return rankings.Rankings[i].Score > rankings.Rankings[j].Score
-	})
-
-	// Keep only top 10
-	if len(rankings.Rankings) > 10 {
-		rankings.Rankings = rankings.Rankings[:10]
+	l := append(list(game), s)
+	sort.SliceStable(l, func(i, j int) bool { return l[i].Score > l[j].Score })
+	if len(l) > topN {
+		l = l[:topN]
 	}
+	store.Games[game] = l
+	saveStore()
+	writeJSON(w, map[string]interface{}{"game": game, "rankings": l})
+}
 
-	// Save to file
-	saveRankings()
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(rankings)
+// cleanName trims, drops control characters and limits the length.
+func cleanName(n string) string {
+	n = strings.Map(func(r rune) rune {
+		if r < 32 || r == 127 {
+			return -1
+		}
+		return r
+	}, strings.TrimSpace(n))
+	if utf8.RuneCountInString(n) > maxNameLen {
+		n = string([]rune(n)[:maxNameLen])
+	}
+	return strings.TrimSpace(n)
 }
 
 func handleReset(w http.ResponseWriter, r *http.Request) {
@@ -122,55 +183,76 @@ func handleReset(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-
+	game, ok := gameParam(r)
+	if !ok {
+		http.Error(w, "Unknown game", http.StatusBadRequest)
+		return
+	}
 	mu.Lock()
 	defer mu.Unlock()
-
-	rankings.Rankings = []Score{}
-	saveRankings()
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(rankings)
+	if game == "all" {
+		store.Games = map[string][]Score{}
+	} else {
+		store.Games[game] = []Score{}
+	}
+	saveStore()
+	writeJSON(w, map[string]interface{}{"game": game, "rankings": list(game)})
 }
 
 func handleHealth(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]interface{}{
+	mu.RLock()
+	defer mu.RUnlock()
+	n := 0
+	for _, l := range store.Games {
+		n += len(l)
+	}
+	writeJSON(w, map[string]interface{}{
 		"status":   "ok",
 		"dataFile": dataFile,
-		"rankings": len(rankings.Rankings),
+		"games":    len(store.Games),
+		"rankings": n,
 	})
 }
 
-func loadRankings() {
+func loadStore() {
 	data, err := os.ReadFile(dataFile)
 	if err != nil {
 		if os.IsNotExist(err) {
 			log.Println("No existing rankings file, starting fresh")
-			return
+		} else {
+			log.Printf("Error reading rankings file: %v", err)
 		}
-		log.Printf("Error reading rankings file: %v", err)
 		return
 	}
-
-	if err := json.Unmarshal(data, &rankings); err != nil {
+	var s Store
+	if err := json.Unmarshal(data, &s); err != nil {
 		log.Printf("Error parsing rankings file: %v", err)
-	} else {
-		log.Printf("Loaded %d rankings from file", len(rankings.Rankings))
+		return
 	}
+	if s.Games == nil {
+		s.Games = map[string][]Score{}
+	}
+	if len(s.Rankings) > 0 && len(s.Games[defaultGame]) == 0 {
+		s.Games[defaultGame] = s.Rankings
+		log.Printf("Migrated %d old rankings to %q", len(s.Rankings), defaultGame)
+	}
+	s.Rankings = nil
+	store = s
+	log.Printf("Loaded rankings for %d games", len(store.Games))
 }
 
-func saveRankings() {
-	data, err := json.MarshalIndent(rankings, "", "  ")
+func saveStore() {
+	data, err := json.MarshalIndent(store, "", "  ")
 	if err != nil {
 		log.Printf("Error marshaling rankings: %v", err)
 		return
 	}
-
-	if err := os.WriteFile(dataFile, data, 0644); err != nil {
-		log.Printf("Error writing rankings file %s: %v", dataFile, err)
-	} else {
-		log.Printf("Successfully saved %d rankings to %s", len(rankings.Rankings), dataFile)
+	tmp := dataFile + ".tmp"
+	if err := os.WriteFile(tmp, data, 0644); err != nil {
+		log.Printf("Error writing %s: %v", tmp, err)
+		return
+	}
+	if err := os.Rename(tmp, dataFile); err != nil {
+		log.Printf("Error replacing %s: %v", dataFile, err)
 	}
 }

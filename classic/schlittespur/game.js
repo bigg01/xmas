@@ -386,8 +386,18 @@ function showMatchResult() {
             ? `Bravo! Du häsch ${game.players.length - 1} Gägner uf Stufe ${diffLabel()} gschlage.`
             : `${champion.name} isch hüt schneller gsi. Probiers nomal!`;
         humanWon ? Sound.matchWin() : Sound.lose();
+        if (humanWon) {
+            // Harder bots, more of them and fewer lost rounds score more
+            const me = game.players.find(p => p.human);
+            const lost = game.players.reduce((n, p) => n + (p.human ? 0 : p.wins), 0);
+            const pts = { easy: 100, normal: 250, hard: 500 }[game.diff] * (game.players.length - 1) + me.wins * 100 - lost * 40;
+            $('overText').textContent += ` ${pts.toLocaleString('de-CH')} Pünkt.`;
+            Kit.Scores.show($('overScores'), 'schlittespur', pts, game.players.length - 1);
+        } else { $('overScores').textContent = ''; $('overScores').className = ''; }
     } else {
         $('overText').textContent = game.players.map(p => `${p.name}: ${'★'.repeat(p.wins) || '–'}`).join(' · ');
+        $('overScores').textContent = '';
+        $('overScores').className = '';
         Sound.matchWin();
     }
     showOverlay($('overOverlay'));

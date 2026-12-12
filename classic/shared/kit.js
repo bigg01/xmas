@@ -105,5 +105,104 @@ const Kit = (() => {
 
     const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 
-    return { $, store, fmt, rand, vibrate, Sound, showOverlay, updateMute, init, fitCanvas, isTouch };
+    // Hold-to-press on-screen buttons: <button class="ctl" data-key="left"> sets input.left while held.
+    function bindControls(input, onPress) {
+        if (isTouch()) document.body.classList.add('touch');
+        document.querySelectorAll('[data-key]').forEach(btn => {
+            const key = btn.dataset.key;
+            const set = (on, e) => {
+                e.preventDefault();
+                btn.classList.toggle('on', on);
+                if (btn._held === on) return;
+                btn._held = on;
+                input[key] = on;
+                if (on && onPress) onPress(key);
+            };
+            btn.addEventListener('pointerdown', e => { Sound.unlock(); btn.setPointerCapture?.(e.pointerId); set(true, e); });
+            for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(ev, e => set(false, e));
+            btn.addEventListener('contextmenu', e => e.preventDefault());
+        });
+    }
+
+    // Global per-game leaderboard (Go backend, same origin /api)
+    const Scores = {
+        base: '/api',
+        name: () => store.get('chindliChase.name', ''),
+        async req(path, opts = {}) {
+            const ctrl = new AbortController();
+            const t = setTimeout(() => ctrl.abort(), 4000);
+            try {
+                const res = await fetch(this.base + path, { ...opts, signal: ctrl.signal });
+                if (!res.ok) throw new Error(res.status);
+                return await res.json();
+            } finally { clearTimeout(t); }
+        },
+        async top(game) {
+            try { return (await this.req(`/scores?game=${encodeURIComponent(game)}`)).rankings || []; } catch { return null; }
+        },
+        async submit(game, name, score, level = 0) {
+            try {
+                return (await this.req(`/scores?game=${encodeURIComponent(game)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, score: Math.round(score), level: Math.round(level) }),
+                })).rankings || [];
+            } catch { return null; }
+        },
+        qualifies: (list, score) => score > 0 && (list.length < 10 || score > list[list.length - 1].score),
+
+        // Render the board into `el` and, if the score makes the top 10, a name form to enter it.
+        async show(el, game, score, level = 0, unit = 'Pünkt') {
+            const token = (el._token = (el._token || 0) + 1);
+            const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+            el.textContent = '';
+            el.classList.add('scores');
+            el.appendChild(h('h3', '', '🏆 Bestenliste'));
+            const ol = h('ol');
+            el.appendChild(ol);
+            ol.appendChild(h('li', 'muted', 'Lade…'));
+            const draw = (list, mine) => {
+                ol.textContent = '';
+                if (!list) { ol.appendChild(h('li', 'muted', '❄️ D Bestenliste isch grad iigschneit')); return; }
+                if (!list.length) { ol.appendChild(h('li', 'muted', 'No leer – bis du de Erscht!')); return; }
+                let marked = false;
+                list.forEach((r, i) => {
+                    const li = h('li', !marked && mine && r.name === mine.name && r.score === mine.score ? 'me' : '');
+                    if (li.className) marked = true;
+                    li.appendChild(h('span', 'rank', ['🥇', '🥈', '🥉'][i] || `${i + 1}.`));
+                    li.appendChild(h('span', 'who', r.name));
+                    li.appendChild(h('span', 'pts', fmt(r.score)));
+                    ol.appendChild(li);
+                });
+            };
+            const list = await this.top(game);
+            if (token !== el._token) return;
+            draw(list);
+            if (!list || !this.qualifies(list, score)) return;
+            const form = h('form', 'enter');
+            form.appendChild(h('div', 'cheer', `🎉 ${fmt(score)} ${unit} – das langet für d Bestenliste!`));
+            const input = h('input');
+            Object.assign(input, { type: 'text', maxLength: 15, placeholder: 'Din Name', value: this.name(), autocomplete: 'nickname', enterKeyHint: 'done' });
+            const btn = h('button', 'btn small', 'Iitrage');
+            btn.type = 'submit';
+            const row = h('div', 'enter-row');
+            row.append(input, btn);
+            form.appendChild(row);
+            el.insertBefore(form, ol);
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                const name = input.value.trim().slice(0, 15);
+                if (!name) { input.focus(); return; }
+                btn.disabled = true;
+                store.set('chindliChase.name', name);
+                const res = await this.submit(game, name, score, level);
+                if (token !== el._token) return;
+                form.remove();
+                draw(res, { name, score: Math.round(score) });
+                if (res) Sound.chime();
+            });
+        },
+    };
+
+    return { $, store, fmt, rand, vibrate, Sound, showOverlay, updateMute, init, fitCanvas, isTouch, Scores, bindControls };
 })();

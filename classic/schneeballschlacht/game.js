@@ -468,6 +468,7 @@ function gameOver() {
         ? `🎉 Neue Rekord! Du bisch bis Welle ${game.wave} cho.`
         : `Du bisch bis Welle ${game.wave} cho. Rekord: ${game.best.toLocaleString('de-CH')}`;
     showOverlay($('overOverlay'));
+    Kit.Scores.show($('overScores'), 'schneeballschlacht', game.score, game.wave);
 }
 
 function addScore(n) {

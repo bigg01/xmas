@@ -166,6 +166,7 @@ function gameOver() {
     $('overText').textContent = `${fmt(meters())} Meter und ${game.cookies} Guetzli.`;
     record ? Sound.jingle() : Sound.sad();
     showOverlay($('overOverlay'));
+    Kit.Scores.show($('overScores'), 'schlittelbahn', p, meters());
     updateHud();
 }
 

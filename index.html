@@ -2,428 +2,270 @@
 <html lang="gsw">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-    <meta name="description" content="Christchindlis Guetzli-Jagd – es Schwiizer Wiehnachts-Labyrinth-Spiel">
-    <meta name="theme-color" content="#0b1530">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Wiehnachtsspiel vom Christchindli – zäh Spiel mit Bestenliste">
+    <meta name="theme-color" content="#0a1230">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
-    <title>👼 Christchindlis Guetzli-Jagd 🎄</title>
+    <title>🎄 Christchindlis Wiehnachtsspiel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --red: #e53935;
-            --red-dark: #9b1b1b;
-            --green: #1e7a3c;
-            --green-dark: #0b3d20;
-            --gold: #ffd54f;
-            --snow: #f4f8ff;
-            --night: #0b1530;
-            --panel: rgba(8, 16, 40, 0.88);
-            --safe-top: env(safe-area-inset-top, 0px);
-            --safe-bottom: env(safe-area-inset-bottom, 0px);
-        }
-
+        :root { --gold: #ffd54f; --ice: #b3e5fc; --red: #e53935; --snow: #f4f8ff; --panel: rgba(8, 16, 40, 0.88); }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        html, body {
-            height: 100%;
-            overflow: hidden;
-            overscroll-behavior: none;
-        }
-
+        html { background: #040816; }
         body {
+            min-height: 100vh;
             font-family: 'Fredoka', system-ui, sans-serif;
             color: var(--snow);
-            background: radial-gradient(ellipse at top, #1a2a5e 0%, var(--night) 55%, #050a18 100%);
+            background: radial-gradient(ellipse at top, #1a2a5e 0%, #0a1230 55%, #040816 100%) fixed;
             -webkit-tap-highlight-color: transparent;
-            -webkit-user-select: none;
-            user-select: none;
         }
-
-        #snow {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        #app {
-            position: relative;
-            z-index: 1;
-            height: 100vh;
-            height: 100dvh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: calc(6px + var(--safe-top)) 8px calc(6px + var(--safe-bottom));
-            gap: 6px;
-        }
-
-        /* ---------- Header ---------- */
-        .top {
-            text-align: center;
-            line-height: 1.1;
-        }
-
-        .title {
+        .wrap { max-width: 960px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top, 0px)) 12px calc(28px + env(safe-area-inset-bottom, 0px)); }
+        header { text-align: center; margin-bottom: 16px; }
+        h1 {
             font-family: 'Mountains of Christmas', 'Fredoka', cursive;
-            font-size: clamp(26px, 6vw, 44px);
+            font-size: clamp(32px, 9vw, 58px);
             color: var(--gold);
-            text-shadow: 0 2px 0 var(--red-dark), 0 0 18px rgba(255, 213, 79, 0.45);
-            letter-spacing: 1px;
+            text-shadow: 0 2px 0 #9b1b1b, 0 0 16px rgba(255, 213, 79, 0.4);
+            line-height: 1.05;
         }
-
-        .greeting {
-            font-size: clamp(12px, 2.6vw, 15px);
-            color: #ffcdd2;
-            margin-top: 2px;
+        header p { color: #cfd8dc; margin-top: 6px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+        .tile {
+            display: flex; flex-direction: column; gap: 8px;
+            padding: 12px; border-radius: 16px;
+            background: var(--panel);
+            border: 2px solid rgba(255, 213, 79, 0.25);
+            color: var(--snow); text-decoration: none;
+            transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
         }
-
-        .xmas-meta {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            align-items: center;
-            font-size: 12px;
-            color: #b3e5fc;
-            margin-top: 3px;
-            min-height: 18px;
+        .tile:hover, .tile:focus-visible { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,0.4); outline: none; }
+        .tile:active { transform: scale(0.98); }
+        .tile.main { border-color: rgba(229, 57, 53, 0.7); background: linear-gradient(135deg, rgba(183,28,28,0.55), rgba(8,16,40,0.9)); }
+        .head { display: flex; gap: 12px; align-items: center; }
+        .icon {
+            flex: 0 0 auto; width: 58px; height: 58px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center; font-size: 34px;
+            background: rgba(255,255,255,0.08);
         }
-
-        .wreath { display: inline-flex; gap: 4px; align-items: flex-end; }
-        .candle {
-            position: relative;
-            width: 6px;
-            height: 13px;
-            border-radius: 2px;
-            background: linear-gradient(#ef5350, #b71c1c);
-            opacity: 0.55;
+        .tile h2 { font-size: 19px; color: var(--gold); line-height: 1.1; }
+        .tile p { font-size: 14px; color: #cfd8dc; margin-top: 2px; line-height: 1.25; }
+        .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+        .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.1); color: var(--ice); }
+        .tag.new { background: var(--red); color: #fff; }
+        .top3 { list-style: none; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 6px; display: grid; gap: 1px; min-height: 22px; }
+        .top3 li { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; color: #e0e0e0; }
+        .top3 li.empty { display: block; color: #78909c; }
+        .top3 .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .top3 .pts { color: var(--gold); font-variant-numeric: tabular-nums; }
+        .season {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            margin: 0 auto 16px; max-width: 640px;
+            padding: 10px; border-radius: 16px;
+            background: var(--panel); border: 2px solid rgba(255, 213, 79, 0.35);
+            box-shadow: 0 0 0 3px rgba(183,28,28,0.6), 0 8px 24px rgba(0,0,0,0.4);
         }
+        .season .box { text-align: center; padding: 6px 4px; border-radius: 12px; background: rgba(255,255,255,0.05); display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+        .season .num { font-size: clamp(30px, 9vw, 44px); font-weight: 700; color: var(--gold); line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255,213,79,0.4); }
+        .season .lbl { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #90a4ae; }
+        .season .line { grid-column: 1 / -1; text-align: center; color: #e0e0e0; font-size: 15px; }
+        .wreath { display: flex; justify-content: center; align-items: flex-end; gap: 7px; height: 44px; padding-bottom: 6px; position: relative; }
+        .wreath::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 92px; height: 12px; margin-left: -46px; border-radius: 50%;
+                         background: radial-gradient(circle at 20% 50%, #e53935 0 3px, transparent 4px), radial-gradient(circle at 70% 40%, #e53935 0 3px, transparent 4px), #2e7d32; box-shadow: 0 0 0 2px #1b5e20; }
+        .candle { position: relative; width: 9px; height: 26px; border-radius: 2px; background: linear-gradient(90deg, #ef5350, #b71c1c); opacity: 0.45; z-index: 1; }
+        .candle:nth-child(2) { height: 22px; } .candle:nth-child(3) { height: 18px; } .candle:nth-child(4) { height: 14px; }
         .candle.lit { opacity: 1; }
         .candle.lit::after {
-            content: '';
-            position: absolute;
-            left: 50%;
-            top: -7px;
-            width: 5px;
-            height: 7px;
-            margin-left: -2.5px;
+            content: ''; position: absolute; left: 50%; top: -10px; width: 7px; height: 10px; margin-left: -3.5px;
             border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-            background: radial-gradient(#fff59d, #ff9800);
-            box-shadow: 0 0 6px #ffb300;
+            background: radial-gradient(#fff59d, #ff9800); box-shadow: 0 0 8px #ffb300;
             animation: flicker 0.9s ease-in-out infinite alternate;
         }
-        @keyframes flicker {
-            from { transform: scaleY(1) rotate(-3deg); }
-            to { transform: scaleY(1.2) rotate(3deg); }
-        }
-
-        /* ---------- HUD ---------- */
-        .hud {
-            width: 100%;
-            max-width: 620px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 6px 10px;
-            border-radius: 12px;
-            background: var(--panel);
-            border: 2px solid rgba(255, 213, 79, 0.35);
-            font-weight: 600;
-            font-size: clamp(12px, 3.2vw, 16px);
-        }
-        .hud .stat { display: flex; flex-direction: column; line-height: 1.05; }
-        .hud .label { font-size: 0.65em; color: #90a4ae; letter-spacing: 1px; text-transform: uppercase; }
-        .hud .value { color: var(--gold); font-variant-numeric: tabular-nums; }
-        .hud .lives { font-size: 1.05em; letter-spacing: 1px; min-width: 3.5em; }
-        .hud .buttons { display: flex; gap: 6px; }
-
-        .icon-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            border: 2px solid rgba(255, 255, 255, 0.25);
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--snow);
-            font-size: 18px;
-            cursor: pointer;
-            display: grid;
-            place-items: center;
-            touch-action: manipulation;
-        }
-        .icon-btn:active { transform: scale(0.92); }
-
-        /* ---------- Stage ---------- */
-        .stage {
-            position: relative;
-            flex: 1 1 auto;
-            min-height: 0;
-            width: 100%;
-            max-width: 620px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            touch-action: none;
-        }
-
-        #game {
-            display: block;
-            border-radius: 14px;
-            box-shadow: 0 0 0 3px #b71c1c, 0 0 0 6px #f4f8ff, 0 0 0 9px #b71c1c, 0 10px 40px rgba(0, 0, 0, 0.6);
-        }
-
-        .overlay {
-            position: absolute;
-            inset: 0;
-            z-index: 5;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: safe center;
-            gap: 12px;
-            padding: 16px;
-            text-align: center;
-            background: rgba(5, 10, 24, 0.82);
-            backdrop-filter: blur(3px);
-            -webkit-backdrop-filter: blur(3px);
-            border-radius: 14px;
-            overflow-y: auto;
-            touch-action: auto;
-        }
-        .overlay.show { display: flex; }
-
-        .overlay h2 {
-            font-family: 'Mountains of Christmas', 'Fredoka', cursive;
-            font-size: clamp(30px, 8vw, 46px);
-            color: var(--gold);
-            text-shadow: 0 2px 0 var(--red-dark);
-            line-height: 1;
-        }
-        .overlay p { color: #cfd8dc; font-size: 15px; max-width: 360px; }
-        .overlay .big { font-size: 26px; color: var(--gold); font-weight: 700; }
-
-        .how {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 4px 10px;
-            text-align: left;
-            font-size: 14px;
-            color: #e0e0e0;
-        }
-        .how span:nth-child(odd) { text-align: center; }
-
-        input#playerName {
-            font: inherit;
-            font-size: 18px;
-            width: min(260px, 80vw);
-            padding: 10px 14px;
-            text-align: center;
-            color: var(--snow);
-            background: rgba(0, 0, 0, 0.5);
-            border: 2px solid var(--gold);
-            border-radius: 12px;
-            outline: none;
-            -webkit-user-select: text;
-            user-select: text;
-        }
-        input#playerName:focus { box-shadow: 0 0 12px rgba(255, 213, 79, 0.6); }
-
-        .btn {
-            font: inherit;
-            font-weight: 700;
-            font-size: 20px;
-            padding: 12px 32px;
-            border-radius: 999px;
-            border: none;
-            color: #fff;
-            cursor: pointer;
-            background: repeating-linear-gradient(-45deg, var(--red) 0 14px, #c62828 14px 28px);
-            box-shadow: 0 4px 0 var(--red-dark), 0 0 22px rgba(229, 57, 53, 0.5);
-            touch-action: manipulation;
-        }
-        .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--red-dark); }
-        .btn.secondary {
-            background: rgba(255, 255, 255, 0.12);
-            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
-            font-size: 16px;
-            padding: 10px 22px;
-        }
-        .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-        a.btn.secondary.more-games { text-decoration: none; display: inline-block; font-size: 14px; padding: 8px 14px; }
-
-        /* ---------- Leaderboard ---------- */
-        .board {
-            width: min(320px, 90%);
-            padding: 10px 12px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-        }
-        .board h3 { font-size: 15px; color: var(--gold); margin-bottom: 6px; letter-spacing: 1px; }
-        .board ol { list-style: none; font-size: 14px; }
-        .board li {
-            display: grid;
-            grid-template-columns: 2em 1fr auto auto;
-            gap: 8px;
-            padding: 3px 6px;
-            border-radius: 6px;
-            text-align: left;
-        }
-        .board li:nth-child(odd) { background: rgba(255, 255, 255, 0.05); }
-        .board li.me { background: rgba(255, 213, 79, 0.25); color: #fff; }
-        .board .lvl { color: #90a4ae; font-size: 12px; align-self: center; }
-        .board .pts { color: var(--gold); font-variant-numeric: tabular-nums; }
-        .board .muted { opacity: 0.6; text-align: center; display: block; }
-
-        /* ---------- D-pad (touch devices) ---------- */
-        .dpad {
-            display: none;
-            grid-template-columns: repeat(3, var(--pad));
-            grid-template-rows: repeat(3, var(--pad));
-            gap: 4px;
-            --pad: clamp(46px, 13vw, 64px);
-            touch-action: none;
-        }
-        body.touch .dpad { display: grid; }
-        .dpad button {
-            border: 2px solid rgba(255, 255, 255, 0.25);
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--snow);
-            font-size: 22px;
-            touch-action: none;
-        }
-        .dpad button.active { background: rgba(229, 57, 53, 0.65); border-color: #ffcdd2; }
-        .dpad .up { grid-area: 1 / 2; }
-        .dpad .left { grid-area: 2 / 1; }
-        .dpad .right { grid-area: 2 / 3; }
-        .dpad .down { grid-area: 3 / 2; }
-        .dpad .hub {
-            grid-area: 2 / 2;
-            display: grid;
-            place-items: center;
-            font-size: 26px;
-            pointer-events: none;
-        }
-
-        .foot {
-            font-size: 11px;
-            color: #78909c;
-            text-align: center;
-        }
-        .foot a { color: #b3e5fc; }
-
-        /* Phones in portrait: tighten the header */
-        @media (max-width: 520px) {
-            .greeting { display: none; }
-            .foot { display: none; }
-        }
-
-        /* Phones in landscape: game in the middle, d-pad at the side */
-        @media (orientation: landscape) and (max-height: 560px) {
-            #app {
-                display: grid;
-                grid-template-columns: 1fr auto;
-                grid-template-rows: auto 1fr;
-                grid-template-areas: "hud hud" "stage pad";
-                align-items: center;
-                justify-items: center;
-                padding-left: calc(8px + env(safe-area-inset-left, 0px));
-                padding-right: calc(8px + env(safe-area-inset-right, 0px));
-            }
-            .top, .foot { display: none; }
-            .hud { grid-area: hud; max-width: none; padding: 3px 10px; }
-            .stage { grid-area: stage; height: 100%; max-width: none; }
-            .dpad { grid-area: pad; --pad: clamp(44px, 15vh, 62px); }
-            .icon-btn { width: 32px; height: 32px; font-size: 15px; }
-        }
+        @keyframes flicker { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.15, 0.9) rotate(3deg); } }
+        footer { text-align: center; color: #78909c; font-size: 13px; margin-top: 22px; line-height: 1.6; }
+        footer a { color: var(--ice); }
+        .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .wrap { position: relative; z-index: 1; }
     </style>
 </head>
 <body>
-    <canvas id="snow"></canvas>
-
-    <div id="app">
-        <header class="top">
-            <div class="title">Christchindlis Guetzli-Jagd</div>
-            <div class="greeting">🎄 Frohi Wiehnachte – Familie Guggenbühl 🎄</div>
-            <div class="xmas-meta">
-                <span class="wreath" id="wreath" title="Advent"></span>
-                <span id="xmasCountdown"></span>
-            </div>
+    <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+    <div class="wrap">
+        <header>
+            <h1>Christchindlis Wiehnachtsspiel 🎄</h1>
+            <p>Zäh Spiel für Gross und Chli – jedes mit sinere eigene Bestenliste</p>
         </header>
-
-        <div class="hud">
-            <div class="stat"><span class="label">Pünkt</span><span class="value" id="hudScore">0</span></div>
-            <div class="stat"><span class="label">Rekord</span><span class="value" id="hudBest">0</span></div>
-            <div class="stat"><span class="label">Level</span><span class="value" id="hudLevel">1</span></div>
-            <div class="stat"><span class="label">Läbe</span><span class="lives" id="hudLives"></span></div>
-            <div class="buttons">
-                <button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button>
-                <button class="icon-btn" id="pauseBtn" aria-label="Pause">⏸</button>
-            </div>
+        <section class="season" aria-label="Advent">
+            <div class="box"><span class="num" id="days">–</span><span class="lbl" id="daysLbl">Mal schlafe</span></div>
+            <div class="box"><div class="wreath" id="wreath"></div><span class="lbl" id="adventLbl">Advent</span></div>
+            <div class="box"><span class="num" id="records">–</span><span class="lbl">Rekord iitreit</span></div>
+            <div class="line" id="seasonLine"></div>
+        </section>
+        <div class="grid" id="grid">
+            <a class="tile main" href="guetzli-jagd/" data-game="guetzli-jagd">
+                <div class="head"><div class="icon">👼</div><div><h2>Guetzli-Jagd</h2><p>Iss alli Guetzli im Labyrinth – mit emne Zimtstern jagsch du d Schneemanne.</p></div></div>
+                <div class="tags"><span class="tag">Labyrinth</span><span class="tag">Klassiker</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/chlaetter-chindli/" data-game="chlaetter-chindli">
+                <div class="head"><div class="icon">🪜</div><div><h2>Chlätter-Chindli</h2><p>Chlätter d Leitere ufe, gump über d Chohlesäck vom Schmutzli und rett s Gschänkli.</p></div></div>
+                <div class="tags"><span class="tag new">Neu</span><span class="tag">Chlättere</span><span class="tag">Gümpe</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/grittibaenz-huepfer/" data-game="grittibaenz-huepfer">
+                <div class="head"><div class="icon">🥨</div><div><h2>Grittibänz-Hüpfer</h2><p>Hüpf dur s Winterland, stampf uf d Schneemanne und sammle Guetzli bis zum Ziil.</p></div></div>
+                <div class="tags"><span class="tag new">Neu</span><span class="tag">Jump'n'Run</span><span class="tag">Level</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/iispalast/" data-game="iispalast">
+                <div class="head"><div class="icon">🏰</div><div><h2>Iispalast</h2><p>Dur d Gäng vom Iispalast – schmeiss Schneebäll, find de Schlüssel und de Usgang.</p></div></div>
+                <div class="tags"><span class="tag new">Neu</span><span class="tag">3D</span><span class="tag">Labyrinth</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/gschaenkli-turm/" data-game="gschaenkli-turm">
+                <div class="head"><div class="icon">🎁</div><div><h2>Gschänkli-Turm</h2><p>Tipp im richtige Moment und stapel d Gschänkli so höch wie möglich.</p></div></div>
+                <div class="tags"><span class="tag">1 Finger</span><span class="tag">für alli</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/guetzli-memory/" data-game="guetzli-memory">
+                <div class="head"><div class="icon">🍪</div><div><h2>Guetzli-Memory</h2><p>Find d Paar: Mailänderli, Zimtstern, Brunsli, Spitzbueb und meh.</p></div></div>
+                <div class="tags"><span class="tag">👥 zu zweit</span><span class="tag">für Chind</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/schlittelbahn/" data-game="schlittelbahn">
+                <div class="head"><div class="icon">🛷</div><div><h2>Schlittelbahn</h2><p>Saus de Hang abe, wich de Tanne us und gump über d Schanze.</p></div></div>
+                <div class="tags"><span class="tag">Endlos</span><span class="tag">schnell</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/chugle-match/" data-game="chugle-match">
+                <div class="head"><div class="icon">⭐</div><div><h2>Chugle-Match</h2><p>Tuusch d Christbaumchugle – drü glichi verschwinded. Level für Level.</p></div></div>
+                <div class="tags"><span class="tag">Knobel</span><span class="tag">gmüetlich</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/schneeballwurf/" data-game="schneeballwurf">
+                <div class="head"><div class="icon">☃️</div><div><h2>Schneeballwurf</h2><p>Schlüdere Schneebäll uf d Türm vo de freche Schneemanne.</p></div></div>
+                <div class="tags"><span class="tag">Physik</span><span class="tag">8 Level</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/schneeballschlacht/" data-game="schneeballschlacht">
+                <div class="head"><div class="icon">❄️</div><div><h2>Schneeballschlacht</h2><p>D Wiehnachts-Invasion chunnt! Schmeiss Schneebäll vo dine Schneeburge us.</p></div></div>
+                <div class="tags"><span class="tag">Wälle</span><span class="tag">Action</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/schlittespur/" data-game="schlittespur">
+                <div class="head"><div class="icon">🏁</div><div><h2>Schlittespur</h2><p>Zieh dini Spur dur de Schnee und lass d Gegner inelaufe. Au zu zweit.</p></div></div>
+                <div class="tags"><span class="tag">👥 zu zweit</span><span class="tag">Duell</span></div>
+                <ol class="top3"></ol>
+            </a>
         </div>
-
-        <main class="stage" id="stage">
-            <canvas id="game" aria-label="Spielfeld"></canvas>
-
-            <section class="overlay show" id="titleOverlay">
-                <h2>Grüezi, Christchindli!</h2>
-                <div class="how">
-                    <span>🍪</span><span>Iss alli Guetzli im Labyrinth</span>
-                    <span>⭐</span><span>Mit emne Zimtstern jagsch du d Schneemanne</span>
-                    <span>⛄</span><span>Pass uf vor de iisige Schneemanne</span>
-                    <span>🎁</span><span>Schnapp dir d Gschänkli für Bonuspünkt</span>
-                </div>
-                <input id="playerName" type="text" maxlength="15" placeholder="Din Name" autocomplete="nickname" enterkeyhint="go">
-                <button class="btn" id="playBtn">▶ Los gaht's!</button>
-                <p id="controlsHint">Pfiiltaste / WASD zum Laufe · P für Pause · M für Ton</p>
-                <div class="board"><h3>⭐ Bestenliste ⭐</h3><ol id="boardTitle"></ol></div>
-                <div class="row">
-                    <a class="btn secondary more-games" href="classic/">🎮 7 wiiteri Wiehnachtsspiel</a>
-                </div>
-            </section>
-
-            <section class="overlay" id="pauseOverlay">
-                <h2>Pause</h2>
-                <p>S Christchindli trinkt grad e heissi Schoggi ☕</p>
-                <button class="btn" id="resumeBtn">▶ Wiitermache</button>
-                <button class="btn secondary" id="quitBtn">Zrugg is Menü</button>
-            </section>
-
-            <section class="overlay" id="overOverlay">
-                <h2 id="overTitle">Fertig gspilt</h2>
-                <div class="big" id="overScore">0</div>
-                <p id="overNote"></p>
-                <div class="board"><h3>⭐ Bestenliste ⭐</h3><ol id="boardOver"></ol></div>
-                <div class="row">
-                    <button class="btn" id="againBtn">↻ Nomal spile</button>
-                    <button class="btn secondary" id="menuBtn">Menü</button>
-                </div>
-            </section>
-        </main>
-
-        <div class="dpad" id="dpad">
-            <button class="up" data-dir="up" aria-label="Ufe">▲</button>
-            <button class="left" data-dir="left" aria-label="Links">◀</button>
-            <span class="hub">👼</span>
-            <button class="right" data-dir="right" aria-label="Rächts">▶</button>
-            <button class="down" data-dir="down" aria-label="Abe">▼</button>
-        </div>
-
-        <footer class="foot">
-            <span id="version">Christchindlis Guetzli-Jagd v3.0</span> · k8s-Homelab, vo de KI gmacht ·
-            <a href="https://www.containerize.ch" target="_blank" rel="noopener">containerize.ch</a> ·
-            <a href="classic/">Alli Wiehnachtsspiel</a>
+        <footer>
+            Frohi Wiehnachte! 🎅<br>
+            <span id="version">Christchindlis Wiehnachtsspiel v4.0</span> · k8s-Homelab, vo de KI gmacht ·
+            <a href="https://www.containerize.ch" target="_blank" rel="noopener">containerize.ch</a>
         </footer>
     </div>
+    <script>
+        // Advent wreath and Christmas countdown
+        (() => {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const year = today.getFullYear();
+            const christmas = new Date(year, 11, 25);
+            const back = christmas.getDay() === 0 ? 7 : christmas.getDay();
+            const fourth = new Date(year, 11, 25 - back);
+            const params = new URLSearchParams(location.search);
+            let lit = [21, 14, 7, 0].map(n => new Date(year, 11, fourth.getDate() - n)).filter(d => today >= d).length;
+            if (params.has('advent')) lit = Math.max(0, Math.min(4, parseInt(params.get('advent'), 10) || 0));
+            const wreath = document.getElementById('wreath');
+            for (let i = 0; i < 4; i++) {
+                const c = document.createElement('span');
+                c.className = 'candle' + (i < lit ? ' lit' : '');
+                wreath.appendChild(c);
+            }
+            document.getElementById('adventLbl').textContent = lit ? `${lit}. Advent` : 'No kei Cherze';
+            const eve = new Date(year, 11, 24);
+            let days = Math.round((eve - today) / 86400000);
+            let line;
+            if (days < -2) {               // after Christmas: count to next year's
+                days = Math.round((new Date(year + 1, 11, 24) - today) / 86400000);
+            }
+            const num = document.getElementById('days');
+            if (days > 1) { num.textContent = days; line = days <= 24 ? `🎄 No ${days} Mal schlafe bis Heiligabig` : `🎄 No ${days} Täg bis Heiligabig`; }
+            else if (days === 1) { num.textContent = '1'; document.getElementById('daysLbl').textContent = 'Mal schlafe'; line = '🎄 Morn isch Heiligabig!'; }
+            else { num.textContent = '🎁'; document.getElementById('daysLbl').textContent = 'Wiehnachte!'; line = '🎁 Schöni Wiehnachte! 🎁'; }
+            document.getElementById('seasonLine').textContent = line;
+        })();
 
-    <script src="game.js?v=20261212-7"></script>
+        // Top 3 of every game from the shared leaderboard backend
+        (async () => {
+            const lists = document.querySelectorAll('.tile .top3');
+            const empty = text => { for (const ol of lists) { ol.innerHTML = ''; const li = document.createElement('li'); li.className = 'empty'; li.textContent = text; ol.appendChild(li); } };
+            empty('Lade Bestenliste…');
+            let games;
+            try {
+                const ctrl = new AbortController();
+                setTimeout(() => ctrl.abort(), 4000);
+                const res = await fetch('api/scores?game=all', { signal: ctrl.signal });
+                if (!res.ok) throw new Error(res.status);
+                games = (await res.json()).games || {};
+                document.getElementById('records').textContent = Object.values(games).reduce((n, l) => n + l.length, 0);
+            } catch {
+                empty('❄️ Bestenliste grad nöd erreichbar');
+                return;
+            }
+            for (const tile of document.querySelectorAll('.tile')) {
+                const ol = tile.querySelector('.top3');
+                const top = (games[tile.dataset.game] || []).slice(0, 3);
+                ol.innerHTML = '';
+                if (!top.length) {
+                    const li = document.createElement('li');
+                    li.className = 'empty';
+                    li.textContent = '🏆 No kei Rekord – hol der de erscht Platz!';
+                    ol.appendChild(li);
+                    continue;
+                }
+                top.forEach((r, i) => {
+                    const li = document.createElement('li');
+                    for (const [cls, text] of [['rank', ['🥇', '🥈', '🥉'][i]], ['who', r.name], ['pts', Number(r.score).toLocaleString('de-CH')]]) {
+                        const s = document.createElement('span');
+                        s.className = cls;
+                        s.textContent = text;
+                        li.appendChild(s);
+                    }
+                    ol.appendChild(li);
+                });
+            }
+        })();
+
+        // Gentle snowfall
+        (() => {
+            const c = document.getElementById('snow'), g = c.getContext('2d');
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            let w, h, flakes = [];
+            const size = () => {
+                const d = Math.min(window.devicePixelRatio || 1, 2);
+                w = innerWidth; h = innerHeight;
+                c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px';
+                g.setTransform(d, 0, 0, d, 0, 0);
+                flakes = Array.from({ length: Math.round(w * h / 9000) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2 + 0.5, v: Math.random() * 25 + 15 }));
+            };
+            size();
+            addEventListener('resize', size);
+            let last = performance.now();
+            const tick = now => {
+                const dt = Math.min(0.05, (now - last) / 1000); last = now;
+                g.clearRect(0, 0, w, h);
+                g.fillStyle = 'rgba(255,255,255,0.6)';
+                for (const f of flakes) {
+                    f.y += f.v * dt; f.x += Math.sin(now / 1000 + f.r * 3) * 8 * dt;
+                    if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+                    g.beginPath(); g.arc(f.x, f.y, f.r, 0, Math.PI * 2); g.fill();
+                }
+                requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        })();
+    </script>
 </body>
 </html>

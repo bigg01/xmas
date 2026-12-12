@@ -1,0 +1,14 @@
+/* Leaderboard box shown on game-over screens (Kit.Scores.show) */
+.scores { width: min(100%, 340px); background: rgba(255,255,255,0.06); border: 1px solid rgba(255,213,79,0.3); border-radius: 12px; padding: 8px 12px; text-align: left; }
+.scores h3 { font-size: 15px; color: #ffd54f; text-align: center; margin-bottom: 4px; }
+.scores ol { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.scores li { display: grid; grid-template-columns: 30px 1fr auto; gap: 6px; padding: 2px 4px; border-radius: 6px; color: #e0e0e0; }
+.scores li.muted { display: block; text-align: center; color: #90a4ae; }
+.scores li.me { background: rgba(105,240,174,0.2); color: #fff; font-weight: 700; }
+.scores .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scores .pts { color: #ffd54f; font-variant-numeric: tabular-nums; }
+.scores .enter { margin-bottom: 8px; }
+.scores .cheer { font-size: 14px; color: #69f0ae; text-align: center; margin-bottom: 6px; }
+.scores .enter-row { display: flex; gap: 6px; }
+.scores input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 12px; border-radius: 999px; border: 2px solid #ffd54f; background: rgba(0,0,0,0.3); color: #fff; outline: none; }
+.scores .btn.small { font-size: 15px; padding: 8px 16px; }

@@ -232,12 +232,15 @@ function endLevel(won) {
         store.set('schneeballwurf.stars', game.stars);
         const next = Math.min(game.level + 1, LEVELS.length);
         if (game.level < LEVELS.length) store.set('schneeballwurf.level', Math.max(store.get('schneeballwurf.level', 1), next));
+        store.set('schneeballwurf.score', game.score);
         const last = game.level === LEVELS.length;
         $('endTitle').textContent = last ? 'Alli Level gschafft! 🏆' : `Level ${game.level} gschafft!`;
         $('endStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
         $('endScore').textContent = `${fmt(game.score)} Pünkt`;
         $('endText').textContent = bonus ? `${game.balls} Schneebäll übrig = ${fmt(bonus)} Bonus` : 'Mit em letschte Schneeball – knapp!';
         $('nextBtn').style.display = last ? 'none' : '';
+        if (last) Kit.Scores.show($('endScores'), 'schneeballwurf', game.score, game.level);
+        else { $('endScores').textContent = ''; $('endScores').className = ''; }
         Sound.jingle();
     } else {
         $('endTitle').textContent = 'Kei Schneebäll meh!';
@@ -245,6 +248,7 @@ function endLevel(won) {
         $('endScore').textContent = `${snowmen().length} Schneemanne übrig`;
         $('endText').textContent = 'Zil emal uf d Stützpfiiler – denn chunnt alles is Rutsche.';
         $('nextBtn').style.display = 'none';
+        Kit.Scores.show($('endScores'), 'schneeballwurf', game.score, game.level - 1);
         Sound.sad();
     }
     setTimeout(() => showOverlay($('endOverlay')), 500);
@@ -446,8 +450,8 @@ canvas.addEventListener('pointerup', () => {
 });
 canvas.addEventListener('pointercancel', () => { dragFrom = null; game.pull = null; });
 
-$('playBtn').addEventListener('click', () => startLevel(game.level));
-$('restartBtn').addEventListener('click', () => { game.score = 0; startLevel(1); });
+$('playBtn').addEventListener('click', () => { game.score = game.level > 1 ? store.get('schneeballwurf.score', 0) : 0; startLevel(game.level); });
+$('restartBtn').addEventListener('click', () => { game.score = 0; store.set('schneeballwurf.score', 0); startLevel(1); });
 $('nextBtn').addEventListener('click', () => startLevel(Math.min(game.level + 1, LEVELS.length)));
 $('againBtn').addEventListener('click', () => startLevel(game.level));
 $('retryBtn').addEventListener('click', () => { if (game.state !== 'title') startLevel(game.level); });

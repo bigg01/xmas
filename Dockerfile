@@ -2,12 +2,13 @@
 FROM docker.io/library/alpine:3 AS build
 ARG VERSION=dev
 WORKDIR /site
-COPY index.html game.js ./
+COPY index.html ./
+COPY guetzli-jagd ./guetzli-jagd
 COPY classic ./classic
 RUN sed -i \
       -e "s|game.js?v=[^\"]*|game.js?v=${VERSION}|" \
       -e "s|\(<span id=\"version\">[^<]*\)</span>|\1 · ${VERSION}</span>|" \
-      index.html
+      index.html guetzli-jagd/index.html
 
 # Stage 2: serve the static files with unprivileged nginx on port 8080
 FROM docker.io/nginxinc/nginx-unprivileged:alpine

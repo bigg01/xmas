@@ -107,7 +107,7 @@ rollout:
 	@test -f $(TALOS_KUBECONFIG) || { echo "Talos kubeconfig not found: $(TALOS_KUBECONFIG)"; exit 1; }
 	$(MAKE) full-deploy KUBECONFIG=$(TALOS_KUBECONFIG)
 	$(MAKE) status KUBECONFIG=$(TALOS_KUBECONFIG)
-	@for p in / /game.js /api/health; do \
+	@for p in / /guetzli-jagd/ /guetzli-jagd/game.js /classic/shared/kit.js /api/health; do \
 	  code=$$(curl -sk -o /dev/null -w '%{http_code}' $(SITE_URL)$$p); \
 	  echo "$(SITE_URL)$$p -> $$code"; [ "$$code" = 200 ] || exit 1; \
 	done

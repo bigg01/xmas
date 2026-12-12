@@ -127,3 +127,18 @@ body {
     .top { display: none; }
     .hud { padding: 3px 10px; min-height: 0; }
 }
+
+/* On-screen buttons for action games (shown on touch devices, see Kit.bindControls) */
+.controls { display: none; width: 100%; max-width: 560px; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 4px; touch-action: none; }
+body.touch .controls { display: flex; }
+.ctl-group { display: flex; gap: 8px; align-items: center; }
+.ctl-col { display: flex; flex-direction: column; gap: 6px; }
+.ctl {
+    width: 62px; height: 56px; border-radius: 16px;
+    border: 2px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1);
+    color: #fff; font-size: 24px; font-weight: 700;
+    touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.ctl.on { background: rgba(255, 213, 79, 0.45); border-color: #ffd54f; }
+.ctl.round { width: 78px; height: 78px; border-radius: 50%; background: rgba(229, 57, 53, 0.6); border-color: rgba(255,255,255,0.5); }
+.ctl.small { height: 44px; font-size: 18px; }

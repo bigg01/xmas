@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Iispalast – find de Wäg us em Iispalast">
+    <meta name="theme-color" content="#0a1230">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🏰 Iispalast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=3">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage, .hud, .top, .controls { max-width: 900px; }
+        .stage canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+        .msg { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 3; pointer-events: none;
+               background: rgba(5,10,24,0.75); padding: 4px 14px; border-radius: 999px; font-size: 15px; opacity: 0; transition: opacity 0.3s; white-space: nowrap; }
+        .msg.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiel</a>
+            <div class="title">Iispalast</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Pünkt</span><span class="value" id="hudScore">0</span></div>
+            <div class="stat"><span class="label">Wärmi</span><span class="value" id="hudHp">100</span></div>
+            <div class="stat"><span class="label">Stock</span><span class="value" id="hudLevel">1</span></div>
+            <div class="stat"><span class="label">Schlüssel</span><span class="value" id="hudKeys">–</span></div>
+            <div class="buttons">
+                <button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button>
+                <button class="icon-btn" id="pauseBtn" aria-label="Pause">⏸</button>
+            </div>
+        </div>
+        <main class="stage" id="stage">
+            <canvas id="game" aria-label="Spielfeld"></canvas>
+            <div class="msg" id="msg"></div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Iispalast 🏰</h2>
+                <p>Di böse Schneemanne händ s Christchindli im Iispalast iigsperrt. Find de Schlüssel und de goldig Usgang!</p>
+                <div class="how">
+                    <span>❄️</span><span>Schneebäll schmeisse – 2 Träffer pro Schneemaa</span>
+                    <span>🔑</span><span>De Schlüssel macht di rot Tür uf</span>
+                    <span>🍪</span><span>Guetzli wärmed dich wieder uf</span>
+                    <span>⭐</span><span>Di goldig Tür füehrt in nächschte Stock</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Los gaht's!</button>
+                <p class="muted" id="hint">W/S oder ↑/↓ laufe · A/D oder ←/→ dräie · Q/E sitwärts · Leertaste schmeisse · Klick = Muus-Stüürig</p>
+            </section>
+            <section class="overlay" id="pauseOverlay">
+                <h2>Pause</h2>
+                <button class="btn" id="resumeBtn">▶ Wiitermache</button>
+                <a class="btn secondary" href="../../">Alli Spiel</a>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Iigfrore!</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <a class="btn secondary" href="../../">Alli Spiel</a>
+                </div>
+            </section>
+        </main>
+        <div class="controls">
+            <div class="ctl-group">
+                <button class="ctl" data-key="turnL" aria-label="Links dräie">↺</button>
+                <div class="ctl-col">
+                    <button class="ctl small" data-key="fwd" aria-label="Vorwärts">▲</button>
+                    <button class="ctl small" data-key="back" aria-label="Rückwärts">▼</button>
+                </div>
+                <button class="ctl" data-key="turnR" aria-label="Rächts dräie">↻</button>
+            </div>
+            <button class="ctl round" data-key="fire" aria-label="Schmeisse">❄️</button>
+        </div>
+    </div>
+    <script src="../shared/kit.js?v=3"></script>
+    <script src="game.js?v=1"></script>
+</body>
+</html>

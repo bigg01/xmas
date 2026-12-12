@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Chlätter-Chindli – chlätter ufe und rett s Gschänkli vom Schmutzli">
+    <meta name="theme-color" content="#0a1230">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🪜 Chlätter-Chindli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=3">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiel</a>
+            <div class="title">Chlätter-Chindli</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Pünkt</span><span class="value" id="hudScore">0</span></div>
+            <div class="stat"><span class="label">Bonus</span><span class="value" id="hudBonus">0</span></div>
+            <div class="stat"><span class="label">Level</span><span class="value" id="hudLevel">1</span></div>
+            <div class="stat"><span class="label">Läbe</span><span class="value" id="hudLives"></span></div>
+            <div class="buttons">
+                <button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button>
+                <button class="icon-btn" id="pauseBtn" aria-label="Pause">⏸</button>
+            </div>
+        </div>
+        <main class="stage" id="stage">
+            <canvas id="game" aria-label="Spielfeld"></canvas>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Chlätter-Chindli 🪜</h2>
+                <p>De Schmutzli hät s Gschänkli zoberst uf em Dachstock versteckt und rollt Chohlesäck abe! Chlätter ufe und hol's zrugg.</p>
+                <div class="how">
+                    <span>🪜</span><span>Uf de Leitere ufe und abe</span>
+                    <span>⤴️</span><span>Über d Säck gumpe = 100 Pünkt</span>
+                    <span>⭐</span><span>Zimtstern: 7 Sekunde Säck verjage</span>
+                    <span>⏱️</span><span>Je schneller obe, desto meh Bonus</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Los gaht's!</button>
+                <p class="muted" id="hint">← → laufe · ↑ ↓ chlättere · Leertaste gumpe · P Pause</p>
+            </section>
+            <section class="overlay" id="pauseOverlay">
+                <h2>Pause</h2>
+                <button class="btn" id="resumeBtn">▶ Wiitermache</button>
+                <a class="btn secondary" href="../../">Alli Spiel</a>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Fertig gspilt</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <a class="btn secondary" href="../../">Alli Spiel</a>
+                </div>
+            </section>
+        </main>
+        <div class="controls">
+            <div class="ctl-group">
+                <button class="ctl" data-key="left" aria-label="Links">◀</button>
+                <div class="ctl-col">
+                    <button class="ctl small" data-key="up" aria-label="Ufe">▲</button>
+                    <button class="ctl small" data-key="down" aria-label="Abe">▼</button>
+                </div>
+                <button class="ctl" data-key="right" aria-label="Rächts">▶</button>
+            </div>
+            <button class="ctl round" data-key="jump" aria-label="Gumpe">⤴</button>
+        </div>
+    </div>
+    <script src="../shared/kit.js?v=3"></script>
+    <script src="game.js?v=1"></script>
+</body>
+</html>

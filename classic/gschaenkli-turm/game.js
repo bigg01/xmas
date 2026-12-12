@@ -122,6 +122,7 @@ function gameOver() {
         $('overText').textContent = s >= 30 ? 'Wow, en Turm bis is Himmelriich!'
             : s >= 15 ? 'Starch! S Christchindli isch stolz.' : 'Probiers nomal – guet zile!';
         showOverlay($('overOverlay'));
+        Kit.Scores.show($('overScores'), 'gschaenkli-turm', s, 0, 'Gschänkli');
         if (record) Sound.jingle();
         updateHud();
     }, 900);
