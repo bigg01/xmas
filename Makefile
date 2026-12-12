@@ -4,6 +4,7 @@
 #   make all                      build, push, pin digest, deploy frontend
 #   make backend-all              same for the Go leaderboard backend
 #   make full-deploy              both
+#   make rollout                  build, push and deploy both to the Talos cluster, then smoke-test
 #
 # Target cluster: uses the current kubectl context unless you pass one, e.g.
 #   make all KUBECONFIG=~/.kube/talos.yaml KUBE_CONTEXT=admin@talos
@@ -13,7 +14,15 @@ REGISTRY        ?= ghcr.io/bigg01
 NAMESPACE       ?= santa
 
 # Version stamped into the page footer and used as image tag: <git sha>[-dirty]-<timestamp>
-VERSION         ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)$(shell git diff --quiet 2>/dev/null || echo -dirty)-$(shell date +%Y%m%d%H%M)
+# (computed once with := so build and push always use the same tag)
+ifndef VERSION
+VERSION := $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)$(shell git diff --quiet 2>/dev/null || echo -dirty)-$(shell date +%Y%m%d%H%M)
+endif
+export VERSION
+
+# Talos homelab cluster used by `make rollout`
+TALOS_KUBECONFIG ?= $(HOME)/myprojects/myproxmox/ansible_prox/.talos/talos-proxmox10/kubeconfig
+SITE_URL         ?= https://xmas.apps.g01.talos.local
 
 # Frontend
 IMAGE_REPO      = $(REGISTRY)/santa
@@ -28,7 +37,7 @@ BACKEND_PORT           ?= 8080
 
 KUBECTL = kubectl $(if $(KUBECONFIG),--kubeconfig $(KUBECONFIG)) $(if $(KUBE_CONTEXT),--context $(KUBE_CONTEXT))
 
-.PHONY: namespace docker-build docker-push get-digest update-deployment apply docker-run \
+.PHONY: rollout namespace docker-build docker-push get-digest update-deployment apply docker-run \
         backend-build backend-push backend-get-digest backend-update-deployment backend-apply \
         backend-run backend-docker-run all backend-all full-deploy scale backend-scale status
 
@@ -92,6 +101,17 @@ all: docker-build docker-push get-digest apply
 backend-all: backend-build backend-push backend-get-digest backend-apply
 
 full-deploy: all backend-all
+
+# One command: build, push and roll out frontend + backend to Talos, then check the live site.
+rollout:
+	@test -f $(TALOS_KUBECONFIG) || { echo "Talos kubeconfig not found: $(TALOS_KUBECONFIG)"; exit 1; }
+	$(MAKE) full-deploy KUBECONFIG=$(TALOS_KUBECONFIG)
+	$(MAKE) status KUBECONFIG=$(TALOS_KUBECONFIG)
+	@for p in / /game.js /api/health; do \
+	  code=$$(curl -sk -o /dev/null -w '%{http_code}' $(SITE_URL)$$p); \
+	  echo "$(SITE_URL)$$p -> $$code"; [ "$$code" = 200 ] || exit 1; \
+	done
+	@echo "Live: $$(curl -sk $(SITE_URL)/ | grep -o '<span id="version">[^<]*' | sed 's/.*>//')"
 
 scale:
 	$(KUBECTL) scale deployment/$(DEPLOYMENT_NAME) --replicas=$(REPLICAS) -n $(NAMESPACE)

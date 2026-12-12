@@ -60,16 +60,24 @@ const isTunnel = (x, y) => cellAt(x, y) === ' ' && (x < 3 || x > COLS - 4);
 // ---------------------------------------------------------------------------
 // Tuning
 // ---------------------------------------------------------------------------
-const MODE_SCHEDULE = [7, 20, 7, 20, 5, 20, 5, Infinity]; // scatter / chase alternating
+// Scatter / chase phases (seconds, alternating). Early levels scatter longer and chase less.
+const modeSchedule = level => (level <= 2
+    ? [10, 12, 10, 15, 8, 20, 6, Infinity]
+    : [7, 20, 7, 20, 5, 20, 5, Infinity]);
 const GIFT_POINTS = [100, 300, 500, 700, 1000, 2000, 3000, 5000];
 const GIFT_COLORS = [['#e53935', '#ffd54f'], ['#43a047', '#ffffff'], ['#1e88e5', '#ffd54f'],
                      ['#8e24aa', '#ffffff'], ['#ffd54f', '#e53935'], ['#ffffff', '#e53935']];
 const EXTRA_LIFE_AT = 10000;
 const START_LIVES = 3;
 
-const chindliSpeed = level => 7.4 * (1 + Math.min(level - 1, 6) * 0.03);
-const snowmanSpeed = level => chindliSpeed(level) * Math.min(0.88 + 0.02 * (level - 1), 1.0);
-const frightSeconds = level => Math.max(1.2, 7 - (level - 1) * 0.6);
+// Gentle ramp: level 1 is slow and forgiving, speed builds up over ~8 levels.
+const chindliSpeed = level => 6.2 * (1 + Math.min(level - 1, 8) * 0.04);
+const SNOWMAN_RATIO = [0.72, 0.78, 0.84, 0.88, 0.9, 0.92, 0.94, 0.96]; // snowman speed vs. Christchindli
+const snowmanSpeed = level => chindliSpeed(level) * SNOWMAN_RATIO[Math.min(level, SNOWMAN_RATIO.length) - 1];
+const frightSeconds = level => Math.max(1.2, 9 - (level - 1) * 0.8);
+// Steering help
+const TURN_GRACE = 0.35;   // can still take a corner up to this far (in tiles) past it
+const WANT_MEMORY = 0.9;   // seconds a not-yet-possible direction is remembered
 
 const SNOWMEN = [
     { name: 'Sleet', color: '#e53935', start: { x: 9, y: 7 }, dir: LEFT, corner: { x: COLS - 2, y: -2 } },
@@ -224,7 +232,7 @@ const game = {
     playerName: '',
 };
 
-const chindli = { tx: 0, ty: 0, p: 0, dir: LEFT, want: LEFT, moving: false, face: 1 };
+const chindli = { tx: 0, ty: 0, p: 0, dir: LEFT, want: LEFT, wantAt: 0, held: null, moving: false, face: 1 };
 const snowmen = SNOWMEN.map(cfg => ({ ...cfg, tx: 0, ty: 0, p: 0, dir: cfg.dir, state: 'house', frightened: false, release: 0 }));
 
 function resetPellets() {
@@ -236,9 +244,10 @@ function resetPellets() {
 }
 
 function resetPositions() {
-    Object.assign(chindli, { tx: CHINDLI_START.x, ty: CHINDLI_START.y, p: 0, dir: LEFT, want: LEFT, moving: false, face: -1 });
+    Object.assign(chindli, { tx: CHINDLI_START.x, ty: CHINDLI_START.y, p: 0, dir: LEFT, want: LEFT, wantAt: game.time, moving: false, face: -1 });
     const lv = game.level;
-    const releases = [0, 1, Math.max(1.5, 5 - lv * 0.5), Math.max(3, 9 - lv)];
+    // Seconds until each snowman leaves the workshop (later on easy levels)
+    const releases = [0, Math.max(1, 4 - lv), Math.max(2, 11 - lv * 1.5), Math.max(3, 17 - lv * 2)];
     snowmen.forEach((s, i) => {
         Object.assign(s, {
             tx: s.start.x, ty: s.start.y, p: 0, dir: SNOWMEN[i].dir,
@@ -247,7 +256,7 @@ function resetPositions() {
     });
     game.levelTime = 0;
     game.modeIndex = 0;
-    game.modeTimer = MODE_SCHEDULE[0];
+    game.modeTimer = modeSchedule(lv)[0];
     game.frightTimer = 0;
     game.chain = 0;
     game.freeze = 0;
@@ -595,16 +604,16 @@ function step(dt) {
             for (const s of snowmen) s.frightened = false;
             game.chain = 0;
         }
-    } else if ((game.modeTimer -= dt) <= 0 && game.modeIndex < MODE_SCHEDULE.length - 1) {
+    } else if ((game.modeTimer -= dt) <= 0 && game.modeIndex < modeSchedule(game.level).length - 1) {
         game.modeIndex++;
-        game.modeTimer = MODE_SCHEDULE[game.modeIndex];
+        game.modeTimer = modeSchedule(game.level)[game.modeIndex];
         for (const s of snowmen) if (s.state === 'active') reverseMover(s);
     }
 
     if (game.gift && (game.gift.timer -= dt) <= 0) game.gift = null;
 
     // Chindli
-    if (chindli.want && chindli.p > 0 && chindli.want === opposite(chindli.dir)) reverseMover(chindli);
+    steerAssist();
     const sSpeed = chindliSpeed(game.level) * (game.frightTimer > 0 ? 1.06 : 1);
     advance(chindli, sSpeed * dt, chooseChindli, chindliArrived);
     if (chindli.dir.x) chindli.face = chindli.dir.x;
@@ -1165,6 +1174,29 @@ function updateHud() {
 function steer(dir) {
     if (!dir) return;
     chindli.want = dir;
+    chindli.wantAt = game.time;
+}
+
+// Makes turning forgiving: late corner taking, instant reversing, and a short
+// memory so an early swipe doesn't cause a surprise turn much later.
+function steerAssist() {
+    const m = chindli;
+    if (m.held) { m.want = m.held; m.wantAt = game.time; }     // d-pad held down
+    const want = m.want;
+    if (!want || want === m.dir) return;
+    if (want === opposite(m.dir)) {
+        if (m.p > 0) reverseMover(m);
+        else m.dir = want;
+        return;
+    }
+    // Just passed a junction that allows the wanted direction: snap back and turn.
+    if (m.p > 0 && m.p <= TURN_GRACE && chindliCanEnter(m.tx + want.x, m.ty + want.y)) {
+        m.p = 0;
+        m.dir = want;
+        return;
+    }
+    // Forget a direction that hasn't been possible for a while.
+    if (game.time - m.wantAt > WANT_MEMORY) m.want = m.dir;
 }
 
 const KEY_DIRS = {
@@ -1204,7 +1236,7 @@ stage.addEventListener('pointerdown', e => {
 stage.addEventListener('pointermove', e => {
     if (!swipe.active) return;
     const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return;
     steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP));
     swipe.x = e.clientX;
     swipe.y = e.clientY;
@@ -1216,11 +1248,15 @@ document.querySelectorAll('.dpad button').forEach(btn => {
         e.preventDefault();
         Sound.unlock();
         steer(DIR_BY_NAME[btn.dataset.dir]);
+        chindli.held = DIR_BY_NAME[btn.dataset.dir];
         btn.classList.add('active');
         vibrate(8);
     });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) {
-        btn.addEventListener(ev, () => btn.classList.remove('active'));
+        btn.addEventListener(ev, () => {
+            btn.classList.remove('active');
+            if (chindli.held === DIR_BY_NAME[btn.dataset.dir]) chindli.held = null;
+        });
     }
 });
 
