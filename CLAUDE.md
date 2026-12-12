@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Frontend** (repo root): static `index.html` (markup + inline CSS, responsive layout incl. touch d-pad) and `game.js` (all game logic, vanilla JS rendering to a `<canvas>` — no framework, no build step). Served by an unprivileged nginx image on port 8080.
 - **Backend** (`backend/`): single-file Go stdlib HTTP server (`main.go`, no third-party deps) storing the leaderboard in `/app/data/rankings.json` (PVC-mounted in k8s).
 
-`classic/` holds separate games, each a self-contained `index.html` + `game.js`, linked from the main page: `classic/space-invaders/` (the previous version) and `classic/schlittespur/` (an original light-trail game: sleds vs. bots or 2 players on one keyboard; bot AI in `botThink` uses flood-fill area; no leaderboard, local stats only). `save/` and `game.js.backup` are older snapshots — not used; don't edit them.
+`classic/` holds separate games, each a self-contained `index.html` + `game.js`, linked from the main page: `classic/schneeballschlacht/` (an original Christmas fixed-shooter that replaced the old Space Invaders page; destructible snow forts, gifts/power-ups, local high score only) and `classic/schlittespur/` (an original light-trail game: sleds vs. bots or 2 players on one keyboard; bot AI in `botThink` uses flood-fill area; no leaderboard, local stats only). `save/` and `game.js.backup` are older snapshots — not used; don't edit them.
 
 ## Commands
 

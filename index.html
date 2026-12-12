@@ -186,7 +186,7 @@
             display: none;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: safe center;
             gap: 12px;
             padding: 16px;
             text-align: center;
@@ -256,7 +256,7 @@
             padding: 10px 22px;
         }
         .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-        a.more-games { text-decoration: none; display: inline-block; }
+        a.btn.secondary.more-games { text-decoration: none; display: inline-block; font-size: 14px; padding: 8px 14px; }
 
         /* ---------- Leaderboard ---------- */
         .board {
@@ -385,7 +385,10 @@
                 <button class="btn" id="playBtn">▶ Los gaht's!</button>
                 <p id="controlsHint">Pfiiltaste / WASD zum Laufe · P für Pause · M für Ton</p>
                 <div class="board"><h3>⭐ Bestenliste ⭐</h3><ol id="boardTitle"></ol></div>
-                <a class="btn secondary more-games" href="classic/schlittespur/">🛷 Neu: Schlittespur spile</a>
+                <div class="row">
+                    <a class="btn secondary more-games" href="classic/schlittespur/">🛷 Schlittespur</a>
+                    <a class="btn secondary more-games" href="classic/schneeballschlacht/">❄️ Schneeballschlacht</a>
+                </div>
             </section>
 
             <section class="overlay" id="pauseOverlay">
@@ -419,10 +422,10 @@
             <span id="version">Christchindlis Guetzli-Jagd v3.0</span> · k8s-Homelab, vo de KI gmacht ·
             <a href="https://www.containerize.ch" target="_blank" rel="noopener">containerize.ch</a> ·
             <a href="classic/schlittespur/">Schlittespur</a> ·
-            <a href="classic/space-invaders/">Zum klassische Space Invaders</a>
+            <a href="classic/schneeballschlacht/">Schneeballschlacht</a>
         </footer>
     </div>
 
-    <script src="game.js?v=20261212-5"></script>
+    <script src="game.js?v=20261212-6"></script>
 </body>
 </html>
