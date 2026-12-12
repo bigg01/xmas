@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Gimpeli-Jagd – triff di dicke Winter-Gimpel mit Schneebäll">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🐦 Gimpeli-Jagd</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=3">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage, .hud, .top { max-width: 1000px; }
+        canvas { cursor: none; touch-action: none; }
+        .how { font-size: 14px; }
+        .how[hidden] { display: none; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">Gimpeli-Jagd</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Pünkt</span><span class="value" id="hudScore">0</span></div>
+            <div class="stat"><span class="label">Zit</span><span class="value" id="hudTime">90</span></div>
+            <div class="stat"><span class="label">Rekord</span><span class="value" id="hudBest">0</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <canvas id="game" aria-label="Verschneits Dorf mit Gimpel"></canvas>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Gimpeli-Jagd 🐦</h2>
+                <p>Di dicke Winter-Gimpel flatterred übers Dorf. Triff so vill wie möglich mit dine Schneebäll – je wiiter hine, desto meh Pünkt! Du häsch 90 Sekunde.</p>
+                <div class="how" id="howDesk">
+                    <span>🖱️</span><span>Ziele und klicke = Schneeball werfe</span>
+                    <span>↔️</span><span>Muus an Rand oder ← → = luege</span>
+                    <span>🔄</span><span>Rächtsklick oder Leertaste = nachelade (8 Bäll)</span>
+                    <span>🎁</span><span>Sueche di versteckte Bonus-Ziil! Aber s Christchindli nöd treffe 😇</span>
+                </div>
+                <div class="how" id="howTouch" hidden>
+                    <span>👆</span><span>Tippe = Schneeball werfe</span>
+                    <span>↔️</span><span>Wische = luege</span>
+                    <span>🔄</span><span>Uf d Schneebäll unde rächts tippe = nachelade</span>
+                    <span>🎁</span><span>Sueche di versteckte Bonus-Ziil! Aber s Christchindli nöd treffe 😇</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Los gaht's</button>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Zit um!</h2>
+                <div class="big" id="overScore"></div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=3"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>
