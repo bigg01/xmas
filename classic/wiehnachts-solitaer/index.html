@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Wiehnachts-Solitär – Klondike-Patience im Wiehnachtskleid">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🃏 Wiehnachts-Solitär</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=3">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage { align-items: flex-start; justify-content: center; overflow: hidden; }
+        .table { position: relative; width: var(--tw); height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .slot { position: absolute; width: var(--cw); height: var(--ch); border-radius: calc(var(--cw) * 0.1); border: 2px dashed rgba(255,255,255,0.22);
+            display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.3); font-size: calc(var(--cw) * 0.4); }
+        .slot.stock { cursor: pointer; }
+        .card { position: absolute; width: var(--cw); height: var(--ch); border-radius: calc(var(--cw) * 0.1); transition: left .16s ease, top .16s ease, transform .16s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.45); cursor: pointer; }
+        .card.drag { transition: none; z-index: 1000 !important; box-shadow: 0 8px 18px rgba(0,0,0,0.5); }
+        .card.down { background: repeating-linear-gradient(45deg, #b71c1c 0 6px, #c62828 6px 12px); border: 2px solid #f4f8ff; }
+        .card.down > * { visibility: hidden; }
+        .card.down::after { content: '❄'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.75); font-size: calc(var(--cw) * 0.45); }
+        .card.up { background: linear-gradient(#fffdf6, #f5ecd7); border: 1px solid #d7c9a7; color: #212121; }
+        .card.red { color: #c62828; }
+        .card .tl { position: absolute; left: 6%; top: 3%; font-weight: 700; font-size: calc(var(--cw) * 0.27); line-height: 1; text-align: center; }
+        .card .tl small { display: block; font-size: calc(var(--cw) * 0.23); }
+        .card .mid { position: absolute; right: 8%; bottom: 5%; font-size: calc(var(--cw) * 0.48); line-height: 1; }
+        .card .holly { position: absolute; right: 6%; top: 4%; font-size: calc(var(--cw) * 0.18); opacity: 0.85; }
+        .card.hint { box-shadow: 0 0 0 3px #ffd54f, 0 0 14px #ffd54f; }
+        .card.shake { animation: cshake .35s ease; }
+        @keyframes cshake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+        .tools { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding: 6px 0 10px; }
+        .tools .btn { font-size: 14px; padding: 7px 14px; }
+        .choice { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">Wiehnachts-Solitär</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Pünkt</span><span class="value" id="hudScore">0</span></div>
+            <div class="stat"><span class="label">Zit</span><span class="value" id="hudTime">0:00</span></div>
+            <div class="stat"><span class="label">Züg</span><span class="value" id="hudMoves">0</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="table" id="table"></div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Wiehnachts-Solitär 🃏</h2>
+                <p>Sortier alli Charte uf di vier Stapel obe rächts – vom Ass bis zum König, jedi Farb für sich. Unde leisch abwechselnd rot und schwarz absteigend ab.</p>
+                <div class="choice">
+                    <span class="label muted">Vom Stapel zieh</span>
+                    <div class="seg" id="drawSeg"><button data-v="1">1 Charte</button><button data-v="3">3 Charte</button></div>
+                </div>
+                <button class="btn" id="playBtn">▶ Neus Spiel</button>
+                <p class="muted">Tippe = Charte automatisch verschiebe · oder zieh si mit em Finger/Muus</p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Gwunne! 🎉</h2>
+                <div class="big" id="overScore"></div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row"><button class="btn" id="againBtn">↻ Neus Spiel</button><button class="btn secondary" id="menuBtn">Menü</button></div>
+            </section>
+        </main>
+        <div class="tools">
+            <button class="btn secondary" id="undoBtn">↶ Zrugg</button>
+            <button class="btn secondary" id="hintBtn">💡 Tipp</button>
+            <button class="btn secondary" id="autoBtn" hidden>✨ Fertig mache</button>
+            <button class="btn secondary" id="newBtn">🔀 Neu</button>
+        </div>
+    </div>
+    <script src="../shared/kit.js?v=3"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>

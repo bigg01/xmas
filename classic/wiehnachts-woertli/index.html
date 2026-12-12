@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Wiehnachts-Wörtli – jede Tag es Wiehnachtswort errate">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🔤 Wiehnachts-Wörtli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=3">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage { flex-direction: column; justify-content: space-between; gap: 8px; padding-bottom: 6px; }
+        .grid { display: grid; gap: 5px; margin: auto; }
+        .grow { display: grid; gap: 5px; grid-template-columns: repeat(var(--n), var(--t)); }
+        .tile { width: var(--t); height: var(--t); border: 2px solid rgba(255,255,255,0.22); border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: calc(var(--t) * 0.5); color: #fff; text-transform: uppercase; background: rgba(255,255,255,0.04); }
+        .tile.filled { border-color: rgba(255,255,255,0.55); animation: tpop .1s ease; }
+        .tile.hit { background: #2e7d32; border-color: #43a047; }
+        .tile.near { background: #c79100; border-color: #ffb300; }
+        .tile.miss { background: #37474f; border-color: #455a64; }
+        .tile.flip { animation: tflip .45s ease both; }
+        @keyframes tflip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+        @keyframes tpop { 50% { transform: scale(1.1); } }
+        .grow.shake { animation: rshake .4s ease; }
+        @keyframes rshake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+        .keys { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 520px; margin: 0 auto; touch-action: manipulation; }
+        .krow { display: flex; gap: 4px; justify-content: center; }
+        .key { flex: 1; min-width: 0; height: 48px; border: none; border-radius: 7px; background: rgba(255,255,255,0.18); color: #fff; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; padding: 0; }
+        .key.wide { flex: 1.6; font-size: 13px; }
+        .key.hit { background: #2e7d32; } .key.near { background: #c79100; } .key.miss { background: #263238; color: #78909c; }
+        .msg { min-height: 1.4em; text-align: center; font-weight: 600; color: var(--gold); }
+        .tabs { display: flex; justify-content: center; gap: 8px; }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+        .stats b { display: block; font-size: 22px; color: var(--gold); }
+        .stats span { font-size: 11px; color: #b3e5fc; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">Wiehnachts-Wörtli</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Wort</span><span class="value" id="hudDay">–</span></div>
+            <div class="stat"><span class="label">Serie</span><span class="value" id="hudStreak">0</span></div>
+            <div class="stat"><span class="label">Gwunne</span><span class="value" id="hudWon">0</span></div>
+            <div class="buttons"><button class="icon-btn" id="helpBtn" aria-label="Hilf">❓</button><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="msg" id="msg"></div>
+            <div class="grid" id="grid"></div>
+            <div class="keys" id="keys"></div>
+            <section class="overlay" id="titleOverlay">
+                <h2>Wiehnachts-Wörtli 🔤</h2>
+                <p>Errat s gsuechte Wiehnachtswort uf Schwiizerdütsch i 6 Versuech. Jede Tag bis Heiligabig gits es neus!</p>
+                <div class="how">
+                    <span style="background:#2e7d32;border-radius:4px;padding:0 6px">G</span><span>Buechstabe stimmt und isch am richtige Ort</span>
+                    <span style="background:#c79100;border-radius:4px;padding:0 6px">G</span><span>Buechstabe chunnt vor, aber anderswo</span>
+                    <span style="background:#37474f;border-radius:4px;padding:0 6px">G</span><span>Buechstabe chunnt nöd vor</span>
+                </div>
+                <p class="muted">Ä, Ö und Ü sind eigeni Buechstabe. S Wort cha 5 bis 8 Buechstabe ha.</p>
+                <button class="btn" id="startBtn">▶ Los gaht's</button>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Bravo!</h2>
+                <div class="big" id="overScore"></div>
+                <p id="overText"></p>
+                <div class="stats" id="stats"></div>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="shareBtn">📤 Teile</button>
+                    <button class="btn secondary" id="practiceBtn">🎲 Übigswort</button>
+                    <button class="btn secondary" id="closeBtn">Zrugg</button>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=3"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>
