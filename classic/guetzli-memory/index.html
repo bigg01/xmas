@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Guetzli-Memory – find d Guetzli-Paar">
+    <meta name="theme-color" content="#0a1230">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🍪 Guetzli-Memory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=1">
+    <style>
+        .board {
+            display: grid;
+            gap: var(--gap);
+            --gap: clamp(5px, 1.6vw, 10px);
+            touch-action: manipulation;
+        }
+        .card {
+            position: relative;
+            width: var(--cw);
+            height: calc(var(--cw) * 1.22);
+            perspective: 600px;
+            cursor: pointer;
+        }
+        .card .inner {
+            position: absolute;
+            inset: 0;
+            transition: transform 0.35s ease;
+            transform-style: preserve-3d;
+        }
+        .card.open .inner, .card.done .inner { transform: rotateY(180deg); }
+        .card .face {
+            position: absolute;
+            inset: 0;
+            border-radius: 10px;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+        }
+        .card .cover {
+            background: repeating-linear-gradient(45deg, #c62828 0 8px, #b71c1c 8px 16px);
+            border: 3px solid #f4f8ff;
+            font-size: calc(var(--cw) * 0.38);
+        }
+        .card .front {
+            transform: rotateY(180deg);
+            background: radial-gradient(circle at 50% 35%, #fffaf0, #f3e3c3);
+            border: 3px solid #ffd54f;
+            color: #5d4037;
+            font-size: clamp(8px, calc(var(--cw) * 0.13), 13px);
+            font-weight: 600;
+            gap: 2px;
+            padding: 3px;
+            text-align: center;
+            line-height: 1;
+        }
+        .card .front svg { width: 78%; height: auto; }
+        .card.done .front { border-color: #69f0ae; box-shadow: 0 0 14px rgba(105, 240, 174, 0.7); }
+        .card.done { animation: pop 0.4s ease; }
+        @keyframes pop { 50% { transform: scale(1.08); } }
+        .hud .turn { color: var(--snow); }
+        .hud .turn.active { color: #69f0ae; text-shadow: 0 0 8px rgba(105, 240, 174, 0.7); }
+        .choice { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+        .choice .label { font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../">⬅ Alli Spiel</a>
+            <div class="title">Guetzli-Memory</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud" id="hud">
+            <div class="stat"><span class="label" id="l1">Zit</span><span class="value" id="v1">0:00</span></div>
+            <div class="stat"><span class="label" id="l2">Züg</span><span class="value" id="v2">0</span></div>
+            <div class="stat"><span class="label">Paar</span><span class="value" id="v3">0</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="board" id="board"></div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Guetzli-Memory 🍪</h2>
+                <p>Deck zwei Charte uf. Sind's di glichige Guetzli, dörfsch si bhalte. Findsch alli Paar?</p>
+                <div class="choice">
+                    <span class="label muted">Grössi</span>
+                    <div class="seg" id="sizeSeg">
+                        <button data-v="8">8 Paar</button><button data-v="10">10 Paar</button><button data-v="12">12 Paar</button>
+                    </div>
+                </div>
+                <div class="row">
+                    <button class="btn" id="soloBtn">▶ Allei</button>
+                    <button class="btn secondary" id="duoBtn">👥 Zu zweit</button>
+                </div>
+                <p class="muted" id="record"></p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Alli gfunde! 🎉</h2>
+                <div class="big" id="overScore"></div>
+                <p id="overText"></p>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <button class="btn secondary" id="menuBtn">Menü</button>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=1"></script>
+    <script src="game.js?v=1"></script>
+</body>
+</html>

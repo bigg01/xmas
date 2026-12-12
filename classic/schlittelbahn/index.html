@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Schlittelbahn – sus de Hang abe und de Tanne uswiche">
+    <meta name="theme-color" content="#0a1230">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🛷 Schlittelbahn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=1">
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../">⬅ Alli Spiel</a>
+            <div class="title">Schlittelbahn</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Meter</span><span class="value" id="hudDist">0</span></div>
+            <div class="stat"><span class="label">Guetzli</span><span class="value" id="hudCookies">0</span></div>
+            <div class="stat"><span class="label">Rekord</span><span class="value" id="hudBest">0</span></div>
+            <div class="stat"><span class="label">Läbe</span><span class="value" id="hudLives"></span></div>
+            <div class="buttons">
+                <button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button>
+                <button class="icon-btn" id="pauseBtn" aria-label="Pause">⏸</button>
+            </div>
+        </div>
+        <main class="stage" id="stage">
+            <canvas id="game" aria-label="Spielfeld"></canvas>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Schlittelbahn 🛷</h2>
+                <p>S Christchindli saust de Hang abe! Wich de Tanne, Stei und Schneemanne us.</p>
+                <div class="how">
+                    <span>🍪</span><span>Guetzli sammle · 10 Pünkt</span>
+                    <span>⛷️</span><span>Über d Schanze gump – i de Luft bisch sicher</span>
+                    <span>❤️</span><span>3 Läbe – es wird immer schneller!</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Los gaht's!</button>
+                <p class="muted" id="hint">← → oder A / D zum Stüüre · P Pause · M Ton</p>
+            </section>
+            <section class="overlay" id="pauseOverlay">
+                <h2>Pause</h2>
+                <button class="btn" id="resumeBtn">▶ Wiitermache</button>
+                <a class="btn secondary" href="../">Alli Spiel</a>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Bruchlandig!</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <a class="btn secondary" href="../">Alli Spiel</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=1"></script>
+    <script src="game.js?v=1"></script>
+</body>
+</html>

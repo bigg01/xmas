@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Chugle-Match – tuusch d Christbaumchugle, drü glichi verschwinded">
+    <meta name="theme-color" content="#0a1230">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>⭐ Chugle-Match</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=1">
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../">⬅ Alli Spiel</a>
+            <div class="title">Chugle-Match</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Level</span><span class="value" id="hudLevel">1</span></div>
+            <div class="stat"><span class="label">Züg</span><span class="value" id="hudMoves">0</span></div>
+            <div class="stat"><span class="label">Pünkt</span><span class="value" id="hudScore">0</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <canvas id="game" aria-label="Spielfeld"></canvas>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Chugle-Match ⭐</h2>
+                <p>Tuusch zwei Christbaumchugle näbenand. Drü oder meh glichi in ere Reihe verschwinded.</p>
+                <div class="how">
+                    <span>🎯</span><span>Sammle d Chugle wo obe staht, bevor d Züg fertig sind</span>
+                    <span>✨</span><span>4 i de Reihe = Glitzerchugle, rüümt Reihe und Spalte ab</span>
+                    <span>🌟</span><span>5 i de Reihe = Stärn, rüümt e ganzi Farb ab</span>
+                </div>
+                <div class="row">
+                    <button class="btn" id="playBtn">▶ Los gaht's!</button>
+                    <button class="btn secondary" id="restartBtn" style="display:none">Vo vorne</button>
+                </div>
+                <p class="muted" id="hint">Wüsche oder zwei Chugle nachenand atippe</p>
+            </section>
+            <section class="overlay" id="endOverlay">
+                <h2 id="endTitle">Level gschafft!</h2>
+                <div class="big" id="endScore"></div>
+                <p id="endText"></p>
+                <div class="row">
+                    <button class="btn" id="nextBtn">▶ Wiiter</button>
+                    <a class="btn secondary" href="../">Alli Spiel</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=1"></script>
+    <script src="game.js?v=1"></script>
+</body>
+</html>
