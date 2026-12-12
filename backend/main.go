@@ -46,6 +46,10 @@ var knownGames = map[string]bool{
 	"iispalast":           true,
 	"silvesterlauf":       true,
 	"guetzli-rally":       true,
+	"schneeball-pingpong": true,
+	"guetzli-tictactoe":   true,
+	"wiehnachts-dame":     true,
+	"chlaus-chlapf":       true,
 }
 
 var (
@@ -213,6 +217,7 @@ func handleHealth(w http.ResponseWriter, r *http.Request) {
 		"dataFile": dataFile,
 		"games":    len(store.Games),
 		"rankings": n,
+		"rooms":    roomCount(),
 	})
 }
 

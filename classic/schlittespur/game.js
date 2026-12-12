@@ -117,7 +117,11 @@ const Sound = {
 const game = {
     screen: 'title',        // title | countdown | play | roundover | matchover
     paused: false,
-    mode: 'bots',           // bots | duo
+    mode: 'bots',           // bots | duo | online
+    net: null,              // online session: the host simulates, the guest mirrors
+    me: 0,
+    stepN: 0,
+    lastSync: 0,
     bots: store.get('schlittespur.bots', 2),
     diff: store.get('schlittespur.diff', 'normal'),
     players: [],
@@ -141,18 +145,22 @@ function playerName() {
     return store.get('chindliChase.name', '') || 'Du';
 }
 
+const isGuest = () => game.mode === 'online' && game.net && !game.net.host;
+const isHost = () => game.mode === 'online' && game.net && game.net.host;
+const myPlayer = () => game.players[game.mode === 'online' ? game.me : 0];
+
 function setupMatch(mode) {
     Sound.unlock();
     game.mode = mode;
-    const humans = mode === 'duo' ? 2 : 1;
-    const bots = mode === 'duo' ? 0 : game.bots;
+    const humans = mode === 'bots' ? 1 : 2;
+    const bots = mode === 'bots' ? game.bots : 0;
     game.players = [];
     for (let i = 0; i < humans + bots; i++) {
         const human = i < humans;
         game.players.push({
             id: i,
             human,
-            name: human ? (mode === 'duo' ? `Spieler ${i + 1}` : playerName()) : BOT_NAMES[i - humans],
+            name: mode === 'online' ? game.net.names[i] : human ? (mode === 'duo' ? `Spieler ${i + 1}` : playerName()) : BOT_NAMES[i - humans],
             color: COLORS[i],
             wins: 0,
             keys: mode === 'duo' ? (i === 0 ? 'wasd' : 'arrows') : 'all',
@@ -160,6 +168,7 @@ function setupMatch(mode) {
     }
     game.round = 0;
     showOverlay(null);
+    if (isGuest()) { updateHud(); return; }     // the host starts the rounds
     startRound();
 }
 
@@ -171,6 +180,7 @@ function startRound() {
     game.acc = 0;
     game.roundTime = 0;
     game.lastWinner = null;
+    game.stepN = 0;
     game.players.forEach((p, i) => {
         const s = SLOTS[i];
         Object.assign(p, {
@@ -188,6 +198,7 @@ function startRound() {
 function setScreen(screen, timer = 0) {
     game.screen = screen;
     game.timer = timer;
+    if (isHost()) game.net.send({ t: 'sc', screen, timer, round: game.round, n: game.stepN, banner: game.banner, wins: game.players.map(p => p.wins), lw: game.lastWinner ? game.lastWinner.id : -1 });
     $('pauseBtn').style.visibility = ['countdown', 'play'].includes(screen) ? 'visible' : 'hidden';
 }
 
@@ -230,6 +241,8 @@ function step() {
         drawSegment(p, p.prevX, p.prevY, p.x, p.y);
     }
 
+    game.stepN++;
+    if (isHost()) game.net.send({ t: 'st', n: game.stepN, p: alive.map(p => [p.id, p.x, p.y, crashed.has(p) ? 0 : 1, p.nx, p.ny]) });
     if (crashed.size) {
         for (const p of crashed) crash(p);
         rebuildTrails();
@@ -340,6 +353,15 @@ function update(dt) {
     });
     if (game.paused) return;
 
+    if (isGuest()) {
+        // the guest only animates; the host's messages change rounds and move the sleds
+        if (game.screen === 'countdown') {
+            const before = Math.ceil(game.timer);
+            game.timer = Math.max(0.01, game.timer - dt * 2);
+            if (Math.ceil(game.timer) !== before) Sound.tick(Math.ceil(game.timer));
+        } else if (game.screen === 'matchover' && game.timer > 0 && (game.timer -= dt) <= 0) showMatchResult();
+        return;
+    }
     switch (game.screen) {
         case 'countdown': {
             const before = Math.ceil(game.timer);
@@ -376,7 +398,9 @@ function update(dt) {
 function showMatchResult() {
     const champion = game.players.find(p => p.wins >= WINS_NEEDED);
     const humanWon = champion && champion.human;
-    $('overTitle').textContent = game.mode === 'duo'
+    $('overTitle').textContent = game.mode === 'online'
+        ? (champion.id === game.me ? 'Du häsch gwunne! 🏆' : `${champion.name} gwünnt! 🏆`)
+        : game.mode === 'duo'
         ? `${champion.name} gwünnt! 🏆`
         : humanWon ? 'Du häsch gwunne! 🏆' : 'Fertig gspilt';
     if (game.mode === 'bots') {
@@ -635,6 +659,7 @@ function showOverlay(el) {
 }
 
 function setPaused(on) {
+    if (on && game.mode === 'online') return;     // an online match can't be paused
     if (!['countdown', 'play'].includes(game.screen)) return;
     game.paused = on;
     showOverlay(on ? $('pauseOverlay') : null);
@@ -642,6 +667,8 @@ function setPaused(on) {
 }
 
 function toMenu() {
+    if (game.net) { const n = game.net; game.net = null; n.leave(); }
+    game.mode = 'bots';
     game.paused = false;
     $('pauseBtn').textContent = '⏸';
     game.players = [];
@@ -666,6 +693,11 @@ function renderChoices() {
 // ---------------------------------------------------------------------------
 function queueTurn(p, d) {
     if (!p || !p.alive || game.screen === 'title') return;
+    if (isGuest()) {
+        game.net.send({ t: 'turn', d: Object.keys(DIR_BY_NAME).find(k => DIR_BY_NAME[k] === d) });
+        Sound.turn();
+        return;
+    }
     const last = p.queue.length ? p.queue[p.queue.length - 1] : p.dir;
     if (d === last || d === opposite(last) || p.queue.length >= 3) return;
     p.queue.push(d);
@@ -680,7 +712,7 @@ document.addEventListener('keydown', e => {
     if (WASD[k] || ARROWS[k]) {
         e.preventDefault();
         for (const p of game.players) {
-            if (!p.human) continue;
+            if (!p.human || (game.mode === 'online' && p.id !== game.me)) continue;
             const map = p.keys === 'wasd' ? WASD : p.keys === 'arrows' ? ARROWS : { ...WASD, ...ARROWS };
             if (map[k]) queueTurn(p, map[k]);
         }
@@ -704,7 +736,7 @@ stage.addEventListener('pointermove', e => {
     if (!swipe.on) return;
     const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return;
-    queueTurn(game.players[0], Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP));
+    queueTurn(myPlayer(), Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP));
     Object.assign(swipe, { x: e.clientX, y: e.clientY });
 });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) stage.addEventListener(ev, () => { swipe.on = false; });
@@ -713,7 +745,7 @@ document.querySelectorAll('.dpad button').forEach(btn => {
     btn.addEventListener('pointerdown', e => {
         e.preventDefault();
         Sound.unlock();
-        queueTurn(game.players[0], DIR_BY_NAME[btn.dataset.dir]);
+        queueTurn(myPlayer(), DIR_BY_NAME[btn.dataset.dir]);
         btn.classList.add('active');
         if (navigator.vibrate) navigator.vibrate(8);
     });
@@ -740,7 +772,100 @@ for (const segId of ['botsSeg', 'diffSeg']) {
 }
 $('playBtn').addEventListener('click', () => setupMatch('bots'));
 $('duoBtn').addEventListener('click', () => setupMatch('duo'));
-$('againBtn').addEventListener('click', () => setupMatch(game.mode));
+$('againBtn').addEventListener('click', () => {
+    if (game.mode !== 'online') return setupMatch(game.mode);
+    if (game.net.host) setupMatch('online');
+    else { game.net.send({ t: 'again' }); $('overText').textContent = `Warte uf ${game.net.names[0]}…`; }
+});
+
+// ---------------------------------------------------------------------------
+// Online
+// ---------------------------------------------------------------------------
+function guestRound(round) {
+    game.round = round;
+    game.grid.fill(0);
+    game.particles = [];
+    game.stepN = 0;
+    game.lastWinner = null;
+    game.players.forEach((p, i) => {
+        const s = SLOTS[i];
+        Object.assign(p, { x: s.x, y: s.y, dir: s.dir, queue: [], alive: true, path: [{ x: s.x, y: s.y }], prevX: s.x, prevY: s.y });
+        game.grid[idx(s.x, s.y)] = i + 1;
+    });
+    rebuildTrails();
+}
+
+function guestStep(m) {
+    if (m.n !== game.stepN + 1) {
+        if (m.n > game.stepN && performance.now() - game.lastSync > 400) { game.lastSync = performance.now(); game.net.send({ t: 'sync' }); }
+        return;
+    }
+    game.stepN = m.n;
+    let crashedAny = false;
+    for (const [id, x, y, ok, nx, ny] of m.p) {
+        const p = game.players[id];
+        if (!p || !p.alive) continue;
+        if (!ok) { p.nx = nx; p.ny = ny; crash(p); crashedAny = true; continue; }
+        if (x === p.x && y === p.y) continue;
+        p.prevX = p.x; p.prevY = p.y; p.x = x; p.y = y;
+        p.dir = DIRS.find(d => d.x === Math.sign(x - p.prevX) && d.y === Math.sign(y - p.prevY)) || p.dir;
+        game.grid[idx(x, y)] = p.id + 1;
+        p.path.push({ x, y });
+        drawSegment(p, p.prevX, p.prevY, x, y);
+    }
+    if (crashedAny) { rebuildTrails(); updateHud(); }
+}
+
+function guestFull(m) {
+    game.grid.fill(0);
+    game.stepN = m.n;
+    m.p.forEach((q, i) => {
+        const p = game.players[i];
+        p.path = [];
+        for (let k = 0; k < q.path.length; k += 2) p.path.push({ x: q.path[k], y: q.path[k + 1] });
+        p.alive = !!q.a;
+        const last = p.path[p.path.length - 1] || { x: p.x, y: p.y };
+        p.x = last.x; p.y = last.y; p.dir = DIRS[q.d] || p.dir;
+        if (p.alive) for (const c of p.path) game.grid[idx(c.x, c.y)] = i + 1;
+    });
+    rebuildTrails();
+    updateHud();
+}
+
+function startOnline(net) {
+    game.net = net;
+    game.me = net.you;
+    setupMatch('online');
+    net.on('msg', m => {
+        if (net.host) {
+            if (m.t === 'turn' && DIR_BY_NAME[m.d]) queueTurn(game.players[1], DIR_BY_NAME[m.d]);
+            else if (m.t === 'sync') net.send({ t: 'full', n: game.stepN, p: game.players.map(p => ({ path: p.path.flatMap(c => [c.x, c.y]), a: p.alive ? 1 : 0, d: DIRS.indexOf(p.dir) })) });
+            else if (m.t === 'again' && game.screen === 'matchover') setupMatch('online');
+            else if (m.t === 'hello' && game.round) setScreen(game.screen, game.timer);
+        } else if (m.t === 'sc') {
+            if (m.screen === 'countdown' && m.round !== game.round) {
+                if (m.round === 1) { game.players.forEach(p => { p.wins = 0; }); showOverlay(null); }
+                guestRound(m.round);
+            }
+            game.players.forEach((p, i) => { p.wins = m.wins[i] ?? p.wins; });
+            game.banner = m.banner;
+            game.lastWinner = game.players[m.lw] || null;
+            if (m.screen === 'roundover' && m.lw === game.me) Sound.roundWin();
+            if (m.n !== undefined && m.n !== game.stepN && m.round === game.round) game.net.send({ t: 'sync' });
+            setScreen(m.screen, m.screen === 'matchover' ? 1.4 : m.timer);
+            updateHud();
+        } else if (m.t === 'st') guestStep(m);
+        else if (m.t === 'full') guestFull(m);
+    });
+    if (!net.host) net.send({ t: 'hello' });
+}
+
+const onlineOpts = {
+    game: 'schlittespur', title: 'Schlittespur',
+    onStart: startOnline,
+    onEnd: () => { if (game.net) { game.net = null; toMenu(); } },
+};
+$('onlineBtn').addEventListener('click', () => Online.open(onlineOpts));
 $('menuBtn').addEventListener('click', toMenu);
 $('resumeBtn').addEventListener('click', () => setPaused(false));
 $('quitBtn').addEventListener('click', toMenu);
@@ -767,3 +892,4 @@ updateHud();
 resize();
 new ResizeObserver(resize).observe(stage);
 requestAnimationFrame(frame);
+Online.autoJoin(onlineOpts);

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Schneeball-Pingpong – zu zweit, gäge de Computer oder online">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🏓 Schneeball-Pingpong</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=3">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage, .hud, .top { max-width: 640px; }
+        canvas { touch-action: none; }
+        .choice { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+        .modes { display: flex; flex-direction: column; gap: 8px; width: min(280px, 100%); }
+        .modes .btn { width: 100%; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">Schneeball-Pingpong</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label" id="n0">Du</span><span class="value" id="s0">0</span></div>
+            <div class="stat"><span class="label">Bis</span><span class="value">7</span></div>
+            <div class="stat"><span class="label" id="n1">Computer</span><span class="value" id="s1">0</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <canvas id="game" aria-label="Pingpong-Tisch"></canvas>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Schneeball-Pingpong 🏓</h2>
+                <p>Schlag de Schneeball mit dim Schlitte-Brätt zrugg. Wer zerscht 7 Pünkt het, gwünnt. Je wiiter am Rand du triffsch, desto schräger flügt de Ball.</p>
+                <div class="choice">
+                    <span class="label muted">Computer</span>
+                    <div class="seg" id="diffSeg"><button data-v="0">Liecht</button><button data-v="1">Mittel</button><button data-v="2">Schwär</button></div>
+                </div>
+                <div class="modes">
+                    <button class="btn" id="cpuBtn">🤖 Gäge de Computer</button>
+                    <button class="btn secondary" id="onlineBtn">🌐 Online gäge öpper</button>
+                    <button class="btn secondary" id="duoBtn">👥 Zu zweit am Grät</button>
+                </div>
+                <p class="muted" id="hint">Finger oder Muus hin und här bewege · A/D oder ← →</p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Fertig!</h2>
+                <div class="big" id="overScore"></div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <button class="btn secondary" id="menuBtn">Menü</button>
+                </div>
+            </section>
+        </main>
+        <div class="row" style="justify-content:center;margin:6px 0 10px"><button class="btn secondary small" id="quitBtn" hidden>⏹ Ufhöre</button></div>
+    </div>
+    <script src="../shared/kit.js?v=3"></script>
+    <script src="../shared/online.js?v=1"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>

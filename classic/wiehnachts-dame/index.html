@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Wiehnachts-Dame – Samichlaus gäge Tannebaum, au online">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>♟️ Wiehnachts-Dame</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=3">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage { flex-direction: column; gap: 10px; }
+        .board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: var(--bs); height: var(--bs); border-radius: 10px; overflow: hidden;
+            border: 6px solid #6d3f19; box-shadow: 0 0 0 3px #ffd54f, 0 10px 30px rgba(0,0,0,0.5); touch-action: manipulation; }
+        .sq { border: none; padding: 0; display: flex; align-items: center; justify-content: center; position: relative; background: #f3e9d2; }
+        .sq.dark { background: #2e7d32; cursor: pointer; background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1.5px); background-size: 8px 8px; }
+        .sq.last { box-shadow: inset 0 0 0 3px rgba(255,213,79,0.6); }
+        .sq.sel { box-shadow: inset 0 0 0 4px #ffd54f; }
+        .sq.can::after { content: ''; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(255,213,79,0.85); box-shadow: 0 0 10px #ffd54f; }
+        .sq.must .pc { box-shadow: 0 0 0 3px #ffd54f, 0 0 14px #ffd54f, 0 3px 4px rgba(0,0,0,0.5); }
+        .pc { width: 80%; height: 80%; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: calc(var(--bs) / 8 * 0.42);
+            box-shadow: 0 3px 4px rgba(0,0,0,0.5), inset 0 -4px 0 rgba(0,0,0,0.25); transition: transform .15s; line-height: 1; }
+        .pc.p0 { background: radial-gradient(circle at 35% 30%, #ff6f61, #c62828 60%, #8e0000); border: 3px solid #fff; }
+        .pc.p1 { background: radial-gradient(circle at 35% 30%, #66bb6a, #2e7d32 60%, #124216); border: 3px solid #ffd54f; }
+        .pc.pop { animation: pcpop .25s ease; }
+        @keyframes pcpop { from { transform: scale(0.6); } }
+        .status { font-size: 17px; font-weight: 600; min-height: 1.4em; text-align: center; color: var(--snow); }
+        .hud .turn { color: var(--snow); }
+        .hud .turn.active { color: #69f0ae; text-shadow: 0 0 8px rgba(105,240,174,0.7); }
+        .choice { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+        .modes { display: flex; flex-direction: column; gap: 8px; width: min(280px, 100%); }
+        .modes .btn { width: 100%; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">Wiehnachts-Dame</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label" id="n0">Du</span><span class="value turn" id="s0">12</span></div>
+            <div class="stat"><span class="label">Zug</span><span class="value" id="moves">–</span></div>
+            <div class="stat"><span class="label" id="n1">Computer</span><span class="value turn" id="s1">12</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="board" id="board"></div>
+            <div class="status" id="status"></div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Wiehnachts-Dame ♟️</h2>
+                <p>Rot (Samichlaus 🎅) gäge Grüen (Tannebaum 🎄). D Stei fahred schräg vorwärts und springed über Gägner. Wer en Stei cha schlah, muess schlah! Wer di hinderscht Reihe erreicht, wird zur Dame ⭐ und darf au rückwärts.</p>
+                <div class="choice">
+                    <span class="label muted">Computer</span>
+                    <div class="seg" id="diffSeg"><button data-v="0">Liecht</button><button data-v="1">Mittel</button><button data-v="2">Schwär</button></div>
+                </div>
+                <div class="modes">
+                    <button class="btn" id="cpuBtn">🤖 Gäge de Computer</button>
+                    <button class="btn secondary" id="onlineBtn">🌐 Online gäge öpper</button>
+                    <button class="btn secondary" id="duoBtn">👥 Zu zweit am Grät</button>
+                </div>
+                <p class="muted" id="record"></p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Fertig!</h2>
+                <div class="big" id="overScore"></div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <button class="btn secondary" id="menuBtn">Menü</button>
+                </div>
+            </section>
+        </main>
+        <div class="row" style="justify-content:center;margin:6px 0 10px"><button class="btn secondary" id="quitBtn" hidden>⏹ Ufhöre</button></div>
+    </div>
+    <script src="../shared/kit.js?v=3"></script>
+    <script src="../shared/online.js?v=1"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>

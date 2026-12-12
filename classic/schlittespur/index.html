@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiel">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
@@ -181,7 +181,7 @@
 <body>
     <div id="app">
         <header class="top">
-            <a class="back" href="../../">⬅ Alli Spiel</a>
+            <a class="back" href="../../">⬅ Alli Spiele</a>
             <div class="title">Schlittespur</div>
             <span style="width: 92px"></span>
         </header>
@@ -213,6 +213,7 @@
                 <div class="row">
                     <button class="btn" id="playBtn">▶ Los gaht's!</button>
                     <button class="btn secondary desktop-only" id="duoBtn">👥 Zu zweit</button>
+                    <button class="btn secondary" id="onlineBtn">🌐 Online gäge öpper</button>
                 </div>
                 <p class="muted" id="hint">Pfiiltaste oder WASD · P für Pause · M für Ton<br>Zu zweit: Spieler 1 WASD, Spieler 2 Pfiiltaste</p>
                 <p class="muted" id="record"></p>
@@ -245,7 +246,8 @@
     </div>
 
     <script src="../shared/kit.js?v=2"></script>
-    <script src="game.js?v=20261212-1b"></script>
+    <script src="../shared/online.js?v=1"></script>
+    <script src="game.js?v=20261212-2"></script>
     <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

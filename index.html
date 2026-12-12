@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="description" content="Wiehnachtsspiel vom Christchindli – zäh Spiel mit Bestenliste">
+    <meta name="description" content="Wiehnachtsspiele vom Christchindli – sibezäh Spiele mit Bestenliste">
     <meta name="theme-color" content="#0a1230">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -11,9 +11,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiel">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
-    <title>🎄 Christchindlis Wiehnachtsspiel</title>
+    <title>🎄 Christchindlis Wiehnachtsspiele</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
@@ -61,6 +61,7 @@
         .tags { display: flex; gap: 5px; flex-wrap: wrap; }
         .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.1); color: var(--ice); }
         .tag.new { background: var(--red); color: #fff; }
+        .tag.online { background: rgba(64,196,255,0.25); color: #e1f5fe; }
         .top3 { list-style: none; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 6px; display: grid; gap: 1px; min-height: 22px; }
         .top3 li { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; color: #e0e0e0; }
         .top3 li.empty { display: block; color: #78909c; }
@@ -109,8 +110,8 @@
     <canvas class="snow" id="snow" aria-hidden="true"></canvas>
     <div class="wrap">
         <header>
-            <h1>Christchindlis Wiehnachtsspiel 🎄</h1>
-            <p>Dreizäh Spiel für Gross und Chli – jedes mit sinere eigene Bestenliste</p>
+            <h1>Christchindlis Wiehnachtsspiele 🎄</h1>
+            <p>Sibezäh Spiele für Gross und Chli – jedes mit sinere eigene Bestenliste</p>
             <button class="install" id="installBtn" hidden>📲 Als App installiere</button>
             <p class="install-hint" id="iosHint" hidden>📲 Als App: unde uf <b>Teile</b> ⬆️ tippe und denn <b>«Zum Home-Bildschirm»</b></p>
         </header>
@@ -125,6 +126,26 @@
             <a class="tile main" href="guetzli-jagd/" data-game="guetzli-jagd">
                 <div class="head"><div class="icon">👼</div><div><h2>Guetzli-Jagd</h2><p>Iss alli Guetzli im Labyrinth – mit emne Zimtstern jagsch du d Schneemanne.</p></div></div>
                 <div class="tags"><span class="tag">Labyrinth</span><span class="tag">Klassiker</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/chlaus-chlapf/" data-game="chlaus-chlapf">
+                <div class="head"><div class="icon">🥊</div><div><h2>Chlaus-Chlapf</h2><p>Samichlaus, Schmutzli, Grittibänz und Schneemaa im Duell: Fuuscht, Tritt, Spezial-Wurf – allei gäge alli oder online.</p></div></div>
+                <div class="tags"><span class="tag new">Neu</span><span class="tag online">🌐 Online</span><span class="tag">Kampf</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/wiehnachts-dame/" data-game="wiehnachts-dame">
+                <div class="head"><div class="icon">♟️</div><div><h2>Wiehnachts-Dame</h2><p>Samichlaus-Rot gäge Tannegrüen: springe, schlah und Dame wärde – gäge de Computer, zu zweit oder online.</p></div></div>
+                <div class="tags"><span class="tag new">Neu</span><span class="tag online">🌐 Online</span><span class="tag">Brättspiel</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/schneeball-pingpong/" data-game="schneeball-pingpong">
+                <div class="head"><div class="icon">🏓</div><div><h2>Schneeball-Pingpong</h2><p>Schlag de Schneeball übers Iis – gäge de Computer, zu zweit am gliiche Grät oder online.</p></div></div>
+                <div class="tags"><span class="tag new">Neu</span><span class="tag online">🌐 Online</span><span class="tag">2 Spieler</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/guetzli-tictactoe/" data-game="guetzli-tictactoe">
+                <div class="head"><div class="icon">⭐</div><div><h2>Guetzli-Tic-Tac-Toe</h2><p>Zimtstern gäge Mailänderli: drü i ere Reihe gwünnt. Gäge de Computer, zu zweit oder online.</p></div></div>
+                <div class="tags"><span class="tag new">Neu</span><span class="tag online">🌐 Online</span><span class="tag">Brättspiel</span></div>
                 <ol class="top3"></ol>
             </a>
             <a class="tile" href="classic/silvesterlauf/" data-game="silvesterlauf">
@@ -159,7 +180,7 @@
             </a>
             <a class="tile" href="classic/guetzli-memory/" data-game="guetzli-memory">
                 <div class="head"><div class="icon">🍪</div><div><h2>Guetzli-Memory</h2><p>Find d Paar: Mailänderli, Zimtstern, Brunsli, Spitzbueb und meh.</p></div></div>
-                <div class="tags"><span class="tag">👥 zu zweit</span><span class="tag">für Chind</span></div>
+                <div class="tags"><span class="tag online">🌐 Online</span><span class="tag">👥 zu zweit</span><span class="tag">für Chind</span></div>
                 <ol class="top3"></ol>
             </a>
             <a class="tile" href="classic/schlittelbahn/" data-game="schlittelbahn">
@@ -184,13 +205,13 @@
             </a>
             <a class="tile" href="classic/schlittespur/" data-game="schlittespur">
                 <div class="head"><div class="icon">🏁</div><div><h2>Schlittespur</h2><p>Zieh dini Spur dur de Schnee und lass d Gegner inelaufe. Au zu zweit.</p></div></div>
-                <div class="tags"><span class="tag">👥 zu zweit</span><span class="tag">Duell</span></div>
+                <div class="tags"><span class="tag online">🌐 Online</span><span class="tag">👥 zu zweit</span><span class="tag">Duell</span></div>
                 <ol class="top3"></ol>
             </a>
         </div>
         <footer>
             Frohi Wiehnachte! 🎅<br>
-            <span id="version">Christchindlis Wiehnachtsspiel v4.0</span> · k8s-Homelab, vo de KI gmacht ·
+            <span id="version">Christchindlis Wiehnachtsspiele v4.0</span> · k8s-Homelab, vo de KI gmacht ·
             <a href="https://www.containerize.ch" target="_blank" rel="noopener">containerize.ch</a>
         </footer>
     </div>

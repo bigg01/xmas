@@ -1,7 +1,7 @@
 {
-  "name": "Christchindlis Wiehnachtsspiel",
-  "short_name": "Wiehnachtsspiel",
-  "description": "Dreizäh Wiehnachtsspiel vom Christchindli – mit Bestenliste",
+  "name": "Christchindlis Wiehnachtsspiele",
+  "short_name": "Wiehnachtsspiele",
+  "description": "Sibezäh Wiehnachtsspiele vom Christchindli – mit Bestenliste und Online-Duell",
   "lang": "gsw",
   "id": "/",
   "start_url": "/",

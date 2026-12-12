@@ -30,7 +30,11 @@ const COOKIES = [
 
 const game = {
     size: store.get('guetzliMemory.size', 8),
-    mode: 'solo',         // solo | duo
+    mode: 'solo',         // solo | duo | online
+    net: null,            // online session (host deals the cards and checks every flip)
+    me: 0,
+    names: ['Spieler 1', 'Spieler 2'],
+    pending: [],          // flips from the host that arrived while the guest board was still busy
     cards: [],            // { type, el, state: 'down'|'open'|'done' }
     open: [],
     lock: false,
@@ -64,11 +68,18 @@ function sizeBoard() {
     board.style.setProperty('--cw', Math.floor(Math.min(cw, 130)) + 'px');
 }
 
-function newGame(mode) {
+function newGame(mode, dealt) {
     Sound.unlock();
     game.mode = mode;
-    const types = shuffle([...COOKIES]).slice(0, game.size);
-    const deck = shuffle([...types, ...types]);
+    if (mode !== 'online') { game.net = null; game.me = 0; game.names = ['Spieler 1', 'Spieler 2']; }
+    let deck;
+    if (dealt) deck = dealt.map(n => COOKIES.find(c => c.name === n));
+    else {
+        const types = shuffle([...COOKIES]).slice(0, game.size);
+        deck = shuffle([...types, ...types]);
+    }
+    game.size = deck.length / 2;
+    game.pending = [];
     const board = $('board');
     board.textContent = '';
     game.cards = deck.map((t, i) => {
@@ -77,8 +88,8 @@ function newGame(mode) {
         el.setAttribute('role', 'button');
         el.setAttribute('aria-label', 'Charte');
         el.innerHTML = `<div class="inner"><div class="face cover">❄️</div><div class="face front"><svg viewBox="0 0 100 100" aria-hidden="true">${t.svg}</svg><span>${t.name}</span></div></div>`;
-        const card = { type: t.name, el, state: 'down' };
-        el.addEventListener('click', () => flip(card));
+        const card = { type: t.name, el, state: 'down', i };
+        el.addEventListener('click', () => clickCard(card));
         board.appendChild(el);
         return card;
     });
@@ -87,7 +98,54 @@ function newGame(mode) {
     game.timer = setInterval(tick, 250);
     sizeBoard();
     showOverlay(null);
+    $('quitBtn').hidden = mode !== 'online';
     updateHud();
+    if (mode === 'online' && game.net.host) game.net.send({ t: 'deal', deck: deck.map(c => c.name) });
+}
+
+function clickCard(card) {
+    if (game.mode !== 'online') return flip(card);
+    if (game.turn !== game.me || game.lock || card.state !== 'down' || game.open.length >= 2) return;
+    if (game.net.host) { game.net.send({ t: 'flip', i: card.i }); flip(card); }
+    else game.net.send({ t: 'try', i: card.i });
+}
+
+// the guest shows the host's flips in order, waiting while its own board is still turning cards back
+function applyPending() {
+    while (game.pending.length && !game.lock) flip(game.cards[game.pending.shift()]);
+    if (game.pending.length) setTimeout(applyPending, 60);
+}
+
+function startOnline(net) {
+    game.net = net;
+    game.me = net.you;
+    game.names = net.names.slice();
+    net.on('msg', m => {
+        if (net.host) {
+            if (m.t === 'hello' || (m.t === 'again' && game.pairs === game.size)) newGame('online');
+            else if (m.t === 'try' && game.mode === 'online' && game.turn === 1 && !game.lock && game.open.length < 2) {
+                const card = game.cards[m.i];
+                if (card && card.state === 'down') { net.send({ t: 'flip', i: m.i }); flip(card); }
+            }
+        } else if (m.t === 'deal' && Array.isArray(m.deck)) {
+            newGame('online', m.deck);
+        } else if (m.t === 'flip' && game.cards[m.i]) {
+            game.pending.push(m.i);
+            applyPending();
+        }
+    });
+    if (net.host) { showOverlay(null); $('board').textContent = ''; Online.toast(`${net.other} chunnt…`); }
+    else net.send({ t: 'hello' });
+}
+
+function quit() {
+    clearInterval(game.timer);
+    if (game.net) { const n = game.net; game.net = null; n.leave(); }
+    game.mode = 'solo';
+    $('quitBtn').hidden = true;
+    renderChoices();
+    updateHud();
+    showOverlay($('titleOverlay'));
 }
 
 function shuffle(a) {
@@ -113,7 +171,7 @@ function flip(card) {
         setTimeout(() => {
             for (const c of [a, b]) { c.state = 'done'; c.el.classList.remove('open'); c.el.classList.add('done'); }
             game.pairs++;
-            if (game.mode === 'duo') game.score[game.turn]++;
+            if (game.mode !== 'solo') game.score[game.turn]++;
             game.open = [];
             game.lock = false;
             Sound.chime();
@@ -127,7 +185,7 @@ function flip(card) {
             for (const c of [a, b]) { c.state = 'down'; c.el.classList.remove('open'); }
             game.open = [];
             game.lock = false;
-            if (game.mode === 'duo') game.turn ^= 1;
+            if (game.mode !== 'solo') game.turn ^= 1;
             updateHud();
         }, 900);
     }
@@ -155,6 +213,14 @@ function finish() {
             $('overText').textContent = `${game.moves} Züg in ${time(game.elapsed)}. ` + (game.moves <= game.size + 2 ? 'Es Gedächtnis wie en Elefant!'
                 : game.moves <= game.size * 2 ? 'Super gmacht!' : 'Nomal für en neue Rekord?');
             Kit.Scores.show($('overScores'), 'guetzli-memory', pts, game.size);
+        } else if (game.mode === 'online') {
+            const [a, b] = game.score;
+            const w = a === b ? -1 : a > b ? 0 : 1;
+            $('overTitle').textContent = w < 0 ? 'Unentschiede! 🤝' : w === game.me ? 'Du häsch gwunne! 🏆' : `${game.names[w]} gwünnt! 🏆`;
+            $('overScore').textContent = `${a} : ${b}`;
+            $('overText').textContent = `${game.names[0]} gäge ${game.names[1]}`;
+            $('overScores').textContent = '';
+            $('overScores').className = '';
         } else {
             const [a, b] = game.score;
             $('overTitle').textContent = a === b ? 'Unentschiede! 🤝' : `Spieler ${a > b ? 1 : 2} gwünnt! 🏆`;
@@ -176,8 +242,8 @@ function updateHud() {
         $('v2').textContent = fmt(game.moves);
         $('v1').className = $('v2').className = 'value';
     } else {
-        $('l1').textContent = 'Spieler 1';
-        $('l2').textContent = 'Spieler 2';
+        $('l1').textContent = game.mode === 'online' ? game.names[0] + (game.me === 0 ? ' (du)' : '') : 'Spieler 1';
+        $('l2').textContent = game.mode === 'online' ? game.names[1] + (game.me === 1 ? ' (du)' : '') : 'Spieler 2';
         $('v1').textContent = game.score[0];
         $('v2').textContent = game.score[1];
         $('v1').className = 'value turn' + (game.turn === 0 ? ' active' : '');
@@ -201,10 +267,22 @@ $('sizeSeg').addEventListener('click', e => {
 });
 $('soloBtn').addEventListener('click', () => newGame('solo'));
 $('duoBtn').addEventListener('click', () => newGame('duo'));
-$('againBtn').addEventListener('click', () => newGame(game.mode));
-$('menuBtn').addEventListener('click', () => { clearInterval(game.timer); renderChoices(); showOverlay($('titleOverlay')); });
+const onlineOpts = {
+    game: 'guetzli-memory', title: 'Guetzli-Memory',
+    onStart: startOnline,
+    onEnd: () => { if (game.net) { game.net = null; quit(); } },
+};
+$('onlineBtn').addEventListener('click', () => Online.open(onlineOpts));
+$('quitBtn').addEventListener('click', quit);
+$('againBtn').addEventListener('click', () => {
+    if (game.mode !== 'online') return newGame(game.mode);
+    if (game.net.host) newGame('online');
+    else { game.net.send({ t: 'again' }); $('overText').textContent = `Warte uf ${game.names[0]}…`; }
+});
+$('menuBtn').addEventListener('click', () => { if (game.net) return quit(); clearInterval(game.timer); renderChoices(); showOverlay($('titleOverlay')); });
 
 Kit.init();
 renderChoices();
 updateHud();
 new ResizeObserver(sizeBoard).observe($('stage'));
+Online.autoJoin(onlineOpts);
