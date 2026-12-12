@@ -44,6 +44,8 @@ var knownGames = map[string]bool{
 	"chlaetter-chindli":   true,
 	"grittibaenz-huepfer": true,
 	"iispalast":           true,
+	"silvesterlauf":       true,
+	"guetzli-rally":       true,
 }
 
 var (

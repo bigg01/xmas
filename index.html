@@ -60,8 +60,8 @@
         .top3 .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .top3 .pts { color: var(--gold); font-variant-numeric: tabular-nums; }
         .season {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-            margin: 0 auto 16px; max-width: 640px;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+            margin: 0 auto 16px; max-width: 760px;
             padding: 10px; border-radius: 16px;
             background: var(--panel); border: 2px solid rgba(255, 213, 79, 0.35);
             box-shadow: 0 0 0 3px rgba(183,28,28,0.6), 0 8px 24px rgba(0,0,0,0.4);
@@ -69,6 +69,8 @@
         .season .box { text-align: center; padding: 6px 4px; border-radius: 12px; background: rgba(255,255,255,0.05); display: flex; flex-direction: column; justify-content: center; gap: 2px; }
         .season .num { font-size: clamp(30px, 9vw, 44px); font-weight: 700; color: var(--gold); line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255,213,79,0.4); }
         .season .lbl { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #90a4ae; }
+        @media (max-width: 520px) { .season { grid-template-columns: repeat(2, 1fr); } }
+        .season .num.small { font-size: clamp(22px, 6.5vw, 32px); }
         .season .line { grid-column: 1 / -1; text-align: center; color: #e0e0e0; font-size: 15px; }
         .wreath { display: flex; justify-content: center; align-items: flex-end; gap: 7px; height: 44px; padding-bottom: 6px; position: relative; }
         .wreath::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 92px; height: 12px; margin-left: -46px; border-radius: 50%;
@@ -94,11 +96,12 @@
     <div class="wrap">
         <header>
             <h1>Christchindlis Wiehnachtsspiel 🎄</h1>
-            <p>Zäh Spiel für Gross und Chli – jedes mit sinere eigene Bestenliste</p>
+            <p>Dreizäh Spiel für Gross und Chli – jedes mit sinere eigene Bestenliste</p>
         </header>
         <section class="season" aria-label="Advent">
             <div class="box"><span class="num" id="days">–</span><span class="lbl" id="daysLbl">Mal schlafe</span></div>
             <div class="box"><div class="wreath" id="wreath"></div><span class="lbl" id="adventLbl">Advent</span></div>
+            <div class="box"><span class="num" id="nye">–</span><span class="lbl" id="nyeLbl">Täg bis Silvester</span></div>
             <div class="box"><span class="num" id="records">–</span><span class="lbl">Rekord iitreit</span></div>
             <div class="line" id="seasonLine"></div>
         </section>
@@ -106,6 +109,16 @@
             <a class="tile main" href="guetzli-jagd/" data-game="guetzli-jagd">
                 <div class="head"><div class="icon">👼</div><div><h2>Guetzli-Jagd</h2><p>Iss alli Guetzli im Labyrinth – mit emne Zimtstern jagsch du d Schneemanne.</p></div></div>
                 <div class="tags"><span class="tag">Labyrinth</span><span class="tag">Klassiker</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/silvesterlauf/" data-game="silvesterlauf">
+                <div class="head"><div class="icon">🎆</div><div><h2>Silvesterlauf</h2><p>Renn dur di verschneit Altstadt gäge Samichlaus, Schmutzli und Grittibänz – mit Füürwerk im Ziil.</p></div></div>
+                <div class="tags"><span class="tag new">Neu</span><span class="tag">Tippe</span><span class="tag">Wettrenne</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/guetzli-rally/" data-game="guetzli-rally">
+                <div class="head"><div class="icon">🏎️</div><div><h2>Guetzli-Rally</h2><p>Es eifachs Autorenne im Schnee: Gas git s Auto elei, du stüürsch nur. 3 Runde, 2 Strecke.</p></div></div>
+                <div class="tags"><span class="tag new">Neu</span><span class="tag">eifach</span><span class="tag">Autorenne</span></div>
                 <ol class="top3"></ol>
             </a>
             <a class="tile" href="classic/chlaetter-chindli/" data-game="chlaetter-chindli">
@@ -195,6 +208,30 @@
             else if (days === 1) { num.textContent = '1'; document.getElementById('daysLbl').textContent = 'Mal schlafe'; line = '🎄 Morn isch Heiligabig!'; }
             else { num.textContent = '🎁'; document.getElementById('daysLbl').textContent = 'Wiehnachte!'; line = '🎁 Schöni Wiehnachte! 🎁'; }
             document.getElementById('seasonLine').textContent = line;
+
+            // Countdown to New Year: days, and live hours/minutes/seconds on the last day
+            const nye = document.getElementById('nye'), nyeLbl = document.getElementById('nyeLbl');
+            const tickNye = () => {
+                const now = new Date();
+                const target = new Date(now.getFullYear() + 1, 0, 1);
+                const ms = target - now;
+                const sinceNewYear = now - new Date(now.getFullYear(), 0, 1);
+                if (sinceNewYear < 86400000 * 2) {
+                    nye.textContent = '🎆'; nye.classList.remove('small'); nyeLbl.textContent = 'E guets Neus!';
+                } else if (ms > 86400000) {
+                    const d = Math.ceil(ms / 86400000) - 1;
+                    nye.textContent = d; nye.classList.remove('small');
+                    nyeLbl.textContent = d === 1 ? 'Tag bis Silvester' : 'Täg bis Silvester';
+                    if (d === 0) { nyeLbl.textContent = 'Hüt isch Silvester!'; }
+                } else {
+                    const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60;
+                    nye.textContent = `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+                    nye.classList.add('small');
+                    nyeLbl.textContent = 'bis Mitternacht 🎆';
+                }
+            };
+            tickNye();
+            setInterval(tickNye, 1000);
         })();
 
         // Top 3 of every game from the shared leaderboard backend

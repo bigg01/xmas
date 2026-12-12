@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Guetzli-Rally – es eifachs Autorenne im Schnee">
+    <meta name="theme-color" content="#0a1230">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🏎️ Guetzli-Rally</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=3">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage, .hud, .top, .controls { max-width: 900px; }
+        .ctl.steer { width: 110px; height: 76px; font-size: 32px; }
+        .choice { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiel</a>
+            <div class="title">Guetzli-Rally</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Rundi</span><span class="value" id="hudLap">–</span></div>
+            <div class="stat"><span class="label">Platz</span><span class="value" id="hudPlace">–</span></div>
+            <div class="stat"><span class="label">Zit</span><span class="value" id="hudTime">0,0</span></div>
+            <div class="stat"><span class="label">Guetzli</span><span class="value" id="hudCookies">0</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <canvas id="game" aria-label="Rennstrecke"></canvas>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Guetzli-Rally 🏎️</h2>
+                <p>Es gmüetlichs Renne dur d Winterlandschaft. Gas git s Auto elei – du muesch nur stüüre!</p>
+                <div class="how">
+                    <span>◀ ▶</span><span>Links und rächts stüüre</span>
+                    <span>🍪</span><span>Guetzli uf de Strecki = Turbo und Bonuspünkt</span>
+                    <span>❄️</span><span>Im tüüfe Schnee gaht's langsamer</span>
+                    <span>🏁</span><span>3 Runde gäge 3 anderi Auto</span>
+                </div>
+                <div class="choice">
+                    <span class="label muted">Strecki</span>
+                    <div class="seg" id="trackSeg"><button data-v="0">Tannewald</button><button data-v="1">Bärgdorf</button></div>
+                </div>
+                <button class="btn" id="playBtn">▶ Start</button>
+                <p class="muted" id="hint">← → oder A / D stüüre · ↓ brämse</p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Im Ziil!</h2>
+                <div class="big" id="overScore"></div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <button class="btn secondary" id="menuBtn">Strecki wächsle</button>
+                </div>
+            </section>
+        </main>
+        <div class="controls">
+            <button class="ctl steer" data-key="left" aria-label="Links">◀</button>
+            <button class="ctl steer" data-key="right" aria-label="Rächts">▶</button>
+        </div>
+    </div>
+    <script src="../shared/kit.js?v=3"></script>
+    <script src="game.js?v=1"></script>
+</body>
+</html>
