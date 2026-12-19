@@ -3,6 +3,12 @@
 
 const Kit = (() => {
     const $ = id => document.getElementById(id);
+    // Real visible height for #app: older mobile browsers lack 100dvh, and there 100vh hides the
+    // bottom of the page (the touch buttons) under the browser toolbar.
+    const setAppHeight = () => document.documentElement.style.setProperty('--app-h', `${window.innerHeight}px`);
+    setAppHeight();
+    addEventListener('resize', setAppHeight);
+    addEventListener('orientationchange', () => setTimeout(setAppHeight, 250));
     const store = {
         get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
         set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },

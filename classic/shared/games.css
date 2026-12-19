@@ -23,11 +23,12 @@ body {
 #app {
     height: 100vh;
     height: 100dvh;
+    height: var(--app-h, 100dvh);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    padding: calc(6px + var(--safe-top)) 8px calc(6px + var(--safe-bottom));
+    padding: calc(6px + var(--safe-top)) 8px calc(10px + max(var(--safe-bottom), 6px));
 }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; max-width: 560px; }
 .top .spacer { width: 84px; }
@@ -142,3 +143,25 @@ body.touch .controls { display: flex; }
 .ctl.on { background: rgba(255, 213, 79, 0.45); border-color: #ffd54f; }
 .ctl.round { width: 78px; height: 78px; border-radius: 50%; background: rgba(229, 57, 53, 0.6); border-color: rgba(255,255,255,0.5); }
 .ctl.small { height: 44px; font-size: 18px; }
+
+/* Short phones: compact header and HUD so the play field and the touch buttons get the room */
+@media (orientation: portrait) and (max-height: 740px) {
+    #app { gap: 4px; }
+    .title { font-size: 22px; }
+    .back { padding: 4px 8px; font-size: 12px; }
+    .hud { padding: 3px 8px; min-height: 38px; font-size: 13px; }
+    .icon-btn { width: 32px; height: 32px; font-size: 15px; }
+    .overlay { gap: 8px; padding: 10px; }
+    .overlay h2 { font-size: 30px; }
+    .overlay p { font-size: 14px; }
+    .how { font-size: 13px; }
+    .btn { font-size: 18px; padding: 10px 26px; }
+}
+@media (orientation: portrait) and (max-height: 620px) {
+    .title { font-size: 19px; }
+    .hud { min-height: 34px; }
+    .ctl { height: 50px; }
+    .ctl.round { width: 70px; height: 70px; }
+}
+/* never let the touch buttons sit flush on the screen edge or the gesture bar */
+body.touch .controls { padding-bottom: 4px; }

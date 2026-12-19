@@ -65,10 +65,11 @@
             z-index: 1;
             height: 100vh;
             height: 100dvh;
+            height: var(--app-h, 100dvh);
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: calc(6px + var(--safe-top)) 8px calc(6px + var(--safe-bottom));
+            padding: calc(6px + var(--safe-top)) 8px calc(10px + max(var(--safe-bottom), 6px));
             gap: 6px;
         }
 
@@ -432,6 +433,7 @@
     </div>
 
     <script src="game.js?v=20261212-7"></script>
+    <script>(() => { const f = () => document.documentElement.style.setProperty('--app-h', innerHeight + 'px'); f(); addEventListener('resize', f); addEventListener('orientationchange', () => setTimeout(f, 250)); })();</script>
     <script>try { if (!sessionStorage.getItem('played.guetzli-jagd')) { sessionStorage.setItem('played.guetzli-jagd', '1'); fetch('/api/plays?game=guetzli-jagd', { method: 'POST', keepalive: true }).catch(() => {}); } } catch { /* private mode */ }</script>
     <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
