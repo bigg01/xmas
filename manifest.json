@@ -1,7 +1,7 @@
 {
   "name": "Christchindlis Wiehnachtsspiele",
   "short_name": "Wiehnachtsspiele",
-  "description": "Dreiezwänzg Wiehnachtsspiele vom Christchindli – mit Bestenliste und Online-Duell",
+  "description": "Einezwänzg Wiehnachtsspiele vom Christchindli – mit Bestenliste und Online-Duell",
   "lang": "gsw",
   "id": "/",
   "start_url": "/",
@@ -18,7 +18,7 @@
   ],
   "shortcuts": [
     { "name": "Guetzli-Jagd", "url": "/guetzli-jagd/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Silvesterlauf", "url": "/classic/silvesterlauf/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Päckli-Pack", "url": "/classic/paeckli-pack/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Guetzli-Rally", "url": "/classic/guetzli-rally/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Grittibänz-Hüpfer", "url": "/classic/grittibaenz-huepfer/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
