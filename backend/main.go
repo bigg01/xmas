@@ -57,6 +57,7 @@ var knownGames = map[string]bool{
 	"bob-rennen":          true,
 	"wiehnachts-solitaer": true,
 	"paeckli-pack":        true,
+	"staerne-schlitte":    true,
 }
 
 var (

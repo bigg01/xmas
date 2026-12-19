@@ -9,7 +9,7 @@ const GAMES = [
     'chlaetter-chindli', 'grittibaenz-huepfer', 'iispalast', 'guetzli-memory', 'schlittelbahn',
     'chugle-match', 'schneeballwurf', 'schneeballschlacht', 'schlittespur', 'guetzli-rally',
     'schneeball-pingpong', 'guetzli-tictactoe', 'chlaus-chlapf', 'wiehnachts-muehli', 'gimpeli-jagd',
-    'wiehnachts-woertli', 'bob-rennen', 'wiehnachts-solitaer', 'paeckli-pack',
+    'wiehnachts-woertli', 'bob-rennen', 'wiehnachts-solitaer', 'paeckli-pack', 'staerne-schlitte',
 ];
 const PRECACHE = [
     '/', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png',
