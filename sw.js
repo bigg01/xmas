@@ -6,7 +6,7 @@ const CACHE = `wiehnachtsspiel-${VERSION}`;
 const FONT_CACHE = 'wiehnachtsspiel-fonts';
 
 const GAMES = [
-    'chlaetter-chindli', 'grittibaenz-huepfer', 'iispalast', 'gschaenkli-turm', 'guetzli-memory', 'schlittelbahn',
+    'chlaetter-chindli', 'grittibaenz-huepfer', 'iispalast', 'guetzli-memory', 'schlittelbahn',
     'chugle-match', 'schneeballwurf', 'schneeballschlacht', 'schlittespur', 'guetzli-rally',
     'schneeball-pingpong', 'guetzli-tictactoe', 'chlaus-chlapf', 'wiehnachts-muehli', 'gimpeli-jagd',
     'wiehnachts-woertli', 'bob-rennen', 'wiehnachts-solitaer', 'paeckli-pack',
