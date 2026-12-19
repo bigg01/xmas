@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="D Wiehnachts-Million – 12 Froge bis zur Million">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>💰 D Wiehnachts-Million</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        body { background: radial-gradient(ellipse at top, #5a1414 0%, #2a0a0a 50%, #120404 100%); }
+        .stage { flex-direction: row; align-items: stretch; justify-content: center; gap: 12px; padding: 0 4px; touch-action: manipulation; }
+        .main { flex: 1 1 auto; max-width: 520px; display: flex; flex-direction: column; justify-content: safe center; gap: 8px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 0 6px; }
+        .card { background: linear-gradient(160deg, rgba(120,20,20,0.85), rgba(40,8,8,0.92)); border: 2px solid rgba(255,213,79,0.55); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 30px rgba(255,160,0,0.15); }
+        .card.pop { animation: pop .35s ease; }
+        @keyframes pop { from { transform: scale(0.96); opacity: 0.4; } }
+        .qhead { color: var(--gold); font-size: 13px; font-weight: 700; letter-spacing: 0.5px; }
+        .question { font-size: clamp(18px, 5vw, 23px); font-weight: 700; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; }
+        .answers { display: grid; gap: 8px; grid-template-columns: 1fr; }
+        @media (min-width: 520px) { .answers { grid-template-columns: 1fr 1fr; } }
+        .ans { display: flex; align-items: center; gap: 10px; text-align: left; font: inherit; font-size: 16px; font-weight: 600; color: #fff; padding: 11px 12px;
+            border-radius: 12px; border: 2px solid rgba(255,213,79,0.35); background: rgba(0,0,0,0.25); cursor: pointer; transition: background .2s, opacity .2s; }
+        .ans .key { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,213,79,0.25); color: var(--gold); font-size: 13px; }
+        .ans.chosen { background: #ef6c00; border-color: #ffd54f; animation: blink .5s ease infinite alternate; }
+        @keyframes blink { to { background: #ffa000; } }
+        .ans.right { background: #2e7d32 !important; border-color: #69f0ae; animation: none; }
+        .ans.wrong { background: #b71c1c !important; border-color: #ff8a80; animation: none; }
+        .ans.gone { opacity: 0.2; }
+        .jokers { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+        .joker { font: inherit; font-weight: 700; font-size: 13px; padding: 7px 11px; border-radius: 999px; border: 2px solid var(--gold); background: rgba(0,0,0,0.25); color: var(--gold); cursor: pointer; touch-action: manipulation; }
+        .joker:disabled { opacity: 0.25; cursor: default; text-decoration: line-through; }
+        .stop { align-self: center; font: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 999px; border: none; background: rgba(255,255,255,0.12); color: #fff; cursor: pointer; }
+        .stop:disabled { opacity: 0.3; }
+        .poll { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 6px 10px; display: grid; gap: 3px; font-size: 12px; flex: none; }
+        .poll[hidden], .says[hidden] { display: none; }
+        .phead { color: var(--gold); font-weight: 700; }
+        .prow { display: grid; grid-template-columns: 16px 1fr 38px; gap: 8px; align-items: center; }
+        .pbar { height: 10px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+        .pbar i { display: block; height: 100%; background: var(--gold); border-radius: 99px; }
+        .says { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 6px 12px; font-size: 14px; color: #ffe0b2; flex: none; }
+        .card, .jokers, .stop { flex: none; }
+        .ladder { list-style: none; width: 150px; flex: none; display: flex; flex-direction: column; gap: 2px; justify-content: center; font-size: 13px; }
+        .ladder li { display: flex; justify-content: space-between; gap: 6px; padding: 3px 8px; border-radius: 8px; color: #bcaaa4; }
+        .ladder li span { color: #8d6e63; }
+        .ladder li.safe { color: #fff; font-weight: 700; }
+        .ladder li.done { color: #a5d6a7; }
+        .ladder li.now { background: var(--gold); color: #3e2723; }
+        .ladder li.now span { color: #3e2723; }
+        @media (max-width: 640px) { .ladder { display: none; } }
+        .flash { position: absolute; top: 6px; left: 50%; transform: translateX(-50%) translateY(-10px); opacity: 0; padding: 8px 16px; border-radius: 999px; font-weight: 700; pointer-events: none; transition: all .2s; z-index: 4; white-space: nowrap; }
+        .flash.show { opacity: 1; transform: translateX(-50%); }
+        .flash.good { background: #2e7d32; } .flash.bad { background: #b71c1c; }
+        @media (max-height: 660px) { .ans { padding: 8px 10px; font-size: 15px; } .card { padding: 10px; gap: 8px; } .question { min-height: 0; } }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">D Wiehnachts-Million</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Gwunne</span><span class="value" id="hudWon">0 Fr.</span></div>
+            <div class="stat"><span class="label">Gsicheret</span><span class="value" id="hudSafe">0 Fr.</span></div>
+            <div class="stat"><span class="label">Rekord</span><span class="value" id="hudBest">0 Fr.</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="flash" id="flash"></div>
+            <div class="main">
+                <div class="card" id="card">
+                    <div class="qhead" id="qHead">Frog 1</div>
+                    <div class="question" id="question"></div>
+                    <div class="answers" id="answers"></div>
+                </div>
+                <div class="poll" id="poll" hidden></div>
+                <div class="says" id="chlausSays" hidden></div>
+                <div class="jokers">
+                    <button class="joker" id="jHalf">½ 50:50</button>
+                    <button class="joker" id="jPoll">👨‍👩‍👧‍👦 Frog d Stube</button>
+                    <button class="joker" id="jChlaus">🎅 Samichlaus-Tipp</button>
+                </div>
+                <button class="stop" id="stopBtn" disabled>🏳 Uufhöre</button>
+            </div>
+            <ol class="ladder" id="ladder"></ol>
+            <section class="overlay show" id="titleOverlay">
+                <h2>D Wiehnachts-Million 💰</h2>
+                <p>12 Froge, jedi echli schwiriger – vo 100 Franke bis zur Wiehnachts-Million!</p>
+                <div class="how">
+                    <span>🔒</span><span>Bi 1’000 und 10’000 Fr. isch s Gäld gsicheret</span>
+                    <span>🏳</span><span>Du chasch jederziit ufhöre und s Gwunnene mitnäh</span>
+                    <span>½</span><span>50:50 – zwei falschi Antworte verschwinded</span>
+                    <span>👨‍👩‍👧‍👦</span><span>Frog d Stube – d Familie stimmt ab</span>
+                    <span>🎅</span><span>Samichlaus-Tipp – er rotet, bi schwirige Froge unsicherer</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Los gaht's!</button>
+                <p class="muted">Taste A–D oder 1–4</p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Fertig!</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <a class="btn secondary" href="../../">Alli Spiele</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=5"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>
