@@ -123,6 +123,8 @@ function buildKeys() {
             const b = document.createElement('button');
             b.className = 'key' + (k.length > 1 ? ' wide' : '');
             b.dataset.k = k;
+            b.tabIndex = -1;          // never keep focus: Space/Enter on a focused key would repeat it
+            b.addEventListener('mousedown', e => e.preventDefault());
             b.textContent = k === 'ENTER' ? 'Prüefe' : k === 'BACK' ? '⌫' : k;
             b.addEventListener('click', () => press(k));
             div.appendChild(b);
@@ -234,6 +236,7 @@ function updateHud() {
 // ---------------------------------------------------------------------------
 document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'INPUT') return;
+    if (document.querySelector('.overlay.show')) return;   // help or result screen is open
     if (e.key === 'Enter') { e.preventDefault(); press('ENTER'); }
     else if (e.key === 'Backspace') { e.preventDefault(); press('BACK'); }
     else { const k = e.key.toUpperCase(); if (k.length === 1 && LETTERS.includes(k)) press(k); }
