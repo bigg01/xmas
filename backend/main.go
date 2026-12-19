@@ -58,6 +58,8 @@ var knownGames = map[string]bool{
 	"wiehnachts-solitaer": true,
 	"paeckli-pack":        true,
 	"staerne-schlitte":    true,
+	"galaxie-post":        true,
+	"superhelde-quiz":     true,
 }
 
 var (

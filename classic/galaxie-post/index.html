@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Galaxie-Päcklipost – es Text-Abentüür dur d Galaxie">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🚀 Galaxie-Päcklipost</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; touch-action: auto; }
+        .out { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px 12px; border-radius: 12px; background: rgba(4, 10, 28, 0.85);
+            border: 2px solid rgba(255,213,79,0.25); font-size: 15px; line-height: 1.45; -webkit-user-select: text; user-select: text; overscroll-behavior: contain; }
+        .out p { margin: 0 0 8px; color: #e3f2fd; }
+        .out p.room { color: var(--gold); font-weight: 700; font-size: 16px; margin-top: 6px; }
+        .out p.title { color: var(--gold); font-weight: 700; text-align: center; font-size: 18px; }
+        .out p.cmd { color: #80d8ff; font-weight: 600; margin-top: 10px; }
+        .out p.see { color: #b9f6ca; }
+        .out p.pts { color: #ffd54f; font-weight: 600; }
+        .out p.help { color: #b0bec5; font-style: italic; }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 92px; overflow-y: auto; }
+        .chip { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; touch-action: manipulation; }
+        .chip.go { background: rgba(105,240,174,0.18); border-color: rgba(105,240,174,0.5); }
+        .chip.talk { background: rgba(128,216,255,0.18); border-color: rgba(128,216,255,0.5); }
+        .verbs { display: flex; gap: 5px; overflow-x: auto; }
+        .verbs button { flex: 1 0 auto; font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px; border: none; background: rgba(255,213,79,0.18); color: var(--gold); cursor: pointer; touch-action: manipulation; }
+        form { display: flex; gap: 6px; }
+        form input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 14px; border-radius: 999px; border: 2px solid var(--gold); background: rgba(0,0,0,0.35); color: #fff; outline: none; }
+        form .btn { font-size: 16px; padding: 8px 18px; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">Galaxie-Päcklipost</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Pünkt</span><span class="value" id="hudPoints">0/100</span></div>
+            <div class="stat"><span class="label">Züüg</span><span class="value" id="hudMoves">0</span></div>
+            <div class="stat"><span class="label">Ort</span><span class="value" id="hudPlace">Nordpol</span></div>
+            <div class="buttons">
+                <button class="icon-btn" id="restartBtn" aria-label="Vo vorne">↻</button>
+                <button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button>
+            </div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="out" id="out" aria-live="polite"></div>
+            <div class="chips" id="chips"></div>
+            <div class="verbs">
+                <button data-cmd="lueg">👁 Lueg</button>
+                <button data-cmd="inventar">🎒 Täsche</button>
+                <button data-cmd="nimm ">✋ Nimm …</button>
+                <button data-cmd="gib ">🎁 Gib …</button>
+                <button data-cmd="bruuch ">🔧 Bruuch …</button>
+                <button data-cmd="tipp">💡 Tipp</button>
+            </div>
+            <form id="form" autocomplete="off">
+                <input id="cmd" type="text" placeholder="Was machsch? (z.B. «nimm schal»)" enterkeyhint="send" autocapitalize="off" spellcheck="false">
+                <button class="btn" type="submit">➜</button>
+            </form>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Galaxie-Päcklipost 🚀</h2>
+                <p>Es Text-Abentüür: Als Lehrling vo de Intergalaktische Päcklipost muesch es verlorns Wiehnachtspäckli bis Mitternacht a de Rand vo de Galaxie bringe.</p>
+                <div class="how">
+                    <span>⌨️</span><span>Schriib churzi Befähl: «lueg», «nimm schal», «red mit rudi», «flüg nach iis-mond»</span>
+                    <span>👆</span><span>Oder tipp uf d Chnöpf für Wäg, Sache und Lüüt</span>
+                    <span>💡</span><span>«tipp» hilft, wenn du nüme wiiter weisch</span>
+                    <span>⭐</span><span>100 Abentüür-Pünkt – und je weniger Züüg, desto meh Bonus</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Los gaht's!</button>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2>Wiehnachte grettet! 🎄</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <button class="btn secondary" id="closeBtn">Zrugg zur Gschicht</button>
+                    <a class="btn secondary" href="../../">Alli Spiele</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=5"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>

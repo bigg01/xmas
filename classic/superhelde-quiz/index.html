@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Superhelde-Quiz – zäh Froge über Superhelde">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🦸 Superhelde-Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage { flex-direction: column; justify-content: center; gap: 12px; padding: 0 4px; touch-action: manipulation; }
+        .card { width: 100%; max-width: 520px; background: var(--panel); border: 2px solid rgba(255,213,79,0.35); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .card.pop { animation: pop .35s ease; }
+        @keyframes pop { from { transform: scale(0.96); opacity: 0.4; } }
+        .qhead { display: flex; justify-content: space-between; align-items: center; color: #90a4ae; font-size: 13px; font-weight: 600; }
+        .qhead .t { color: var(--gold); font-size: 18px; font-variant-numeric: tabular-nums; }
+        .track { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+        .bar { height: 100%; width: 100%; border-radius: 99px; transition: width .1s linear, background .3s; }
+        .question { font-size: clamp(18px, 5vw, 23px); font-weight: 700; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; }
+        .answers { display: grid; gap: 8px; }
+        .ans { display: flex; align-items: center; gap: 10px; text-align: left; font: inherit; font-size: 17px; font-weight: 600; color: #fff; padding: 12px 14px;
+            border-radius: 12px; border: 2px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.07); cursor: pointer; touch-action: manipulation; transition: background .15s, opacity .2s; }
+        .ans:hover:not(:disabled) { background: rgba(255,255,255,0.14); }
+        .ans .key { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: rgba(255,213,79,0.2); color: var(--gold); font-size: 14px; }
+        .ans.right { background: #2e7d32; border-color: #69f0ae; }
+        .ans.wrong { background: #b71c1c; border-color: #ff8a80; }
+        .ans.gone { opacity: 0.25; }
+        .tools { display: flex; justify-content: center; }
+        .joker { font: inherit; font-weight: 700; font-size: 15px; padding: 8px 18px; border-radius: 999px; border: 2px solid var(--gold); background: transparent; color: var(--gold); cursor: pointer; }
+        .joker:disabled { opacity: 0.3; cursor: default; }
+        .flash { position: absolute; top: 8px; left: 50%; transform: translateX(-50%) translateY(-10px); opacity: 0; padding: 8px 16px; border-radius: 999px; font-weight: 700; pointer-events: none; transition: all .2s; z-index: 4; white-space: nowrap; }
+        .flash.show { opacity: 1; transform: translateX(-50%); }
+        .flash.good { background: #2e7d32; } .flash.bad { background: #b71c1c; }
+        @media (max-height: 640px) { .ans { padding: 9px 12px; font-size: 15px; } .card { padding: 10px; gap: 8px; } }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">Superhelde-Quiz</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Pünkt</span><span class="value" id="hudScore">0</span></div>
+            <div class="stat"><span class="label">Richtig</span><span class="value" id="hudRight">0/10</span></div>
+            <div class="stat"><span class="label">Serie</span><span class="value" id="hudStreak">0</span></div>
+            <div class="stat"><span class="label">Rekord</span><span class="value" id="hudBest">0</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="flash" id="flash"></div>
+            <div class="card" id="card">
+                <div class="qhead"><span id="qNum">Frog 1 vo 10</span><span class="t">⏱ <span id="timeLeft">15</span></span></div>
+                <div class="track"><div class="bar" id="bar"></div></div>
+                <div class="question" id="question"></div>
+                <div class="answers" id="answers"></div>
+            </div>
+            <div class="tools"><button class="joker" id="jokerBtn">½ 50:50-Joker</button></div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Superhelde-Quiz 🦸</h2>
+                <p>Au Superhelde fiired Wiehnachte! Wie guet kennsch di dich us mit Umhäng, Masken und Superchräft?</p>
+                <div class="how">
+                    <span>❓</span><span>10 Froge, je 4 Antworte</span>
+                    <span>⏱</span><span>15 Sekunde pro Frog – je schnäller, desto meh Pünkt</span>
+                    <span>🔥</span><span>Ab 3 richtige hindereinand git's Serie-Bonus</span>
+                    <span>½</span><span>Eimal pro Rundi: 50:50-Joker</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Los gaht's!</button>
+                <p class="muted">Taste A–D oder 1–4 · J = Joker</p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Fertig!</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <a class="btn secondary" href="../../">Alli Spiele</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=5"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>
