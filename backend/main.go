@@ -21,6 +21,7 @@ type Score struct {
 // Old files only had "rankings" (the maze game); they are migrated on load.
 type Store struct {
 	Games    map[string][]Score `json:"games"`
+	Plays    map[string]int     `json:"plays,omitempty"` // games started (page loads), for the hub order
 	Rankings []Score            `json:"rankings,omitempty"`
 }
 
@@ -59,7 +60,7 @@ var knownGames = map[string]bool{
 }
 
 var (
-	store    = Store{Games: map[string][]Score{}}
+	store    = Store{Games: map[string][]Score{}, Plays: map[string]int{}}
 	mu       sync.RWMutex
 	dataFile = "/app/data/rankings.json"
 )
@@ -72,6 +73,7 @@ func main() {
 
 	http.HandleFunc("/api/scores", corsMiddleware(handleScores))
 	http.HandleFunc("/api/scores/reset", corsMiddleware(handleReset))
+	http.HandleFunc("/api/plays", corsMiddleware(handlePlays))
 	http.HandleFunc("/api/health", corsMiddleware(handleHealth))
 
 	port := os.Getenv("PORT")
@@ -141,7 +143,11 @@ func getScores(w http.ResponseWriter, r *http.Request) {
 		for g := range knownGames {
 			all[g] = list(g)
 		}
-		writeJSON(w, map[string]interface{}{"games": all})
+		plays := map[string]int{}
+		for g := range knownGames {
+			plays[g] = store.Plays[g]
+		}
+		writeJSON(w, map[string]interface{}{"games": all, "plays": plays})
 		return
 	}
 	writeJSON(w, map[string]interface{}{"game": game, "rankings": list(game)})
@@ -211,6 +217,24 @@ func handleReset(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]interface{}{"game": game, "rankings": list(game)})
 }
 
+// handlePlays counts one play of a game: POST /api/plays?game=<id>.
+func handlePlays(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	game := r.URL.Query().Get("game")
+	if !knownGames[game] {
+		http.Error(w, "Unknown game", http.StatusBadRequest)
+		return
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	store.Plays[game]++
+	saveStore()
+	writeJSON(w, map[string]interface{}{"game": game, "plays": store.Plays[game]})
+}
+
 func handleHealth(w http.ResponseWriter, r *http.Request) {
 	mu.RLock()
 	defer mu.RUnlock()
@@ -244,6 +268,9 @@ func loadStore() {
 	}
 	if s.Games == nil {
 		s.Games = map[string][]Score{}
+	}
+	if s.Plays == nil {
+		s.Plays = map[string]int{}
 	}
 	if len(s.Rankings) > 0 && len(s.Games[defaultGame]) == 0 {
 		s.Games[defaultGame] = s.Rankings

@@ -89,6 +89,8 @@ const Kit = (() => {
         if (b) b.addEventListener('click', () => { Sound.unlock(); Sound.toggle(); });
         document.addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && e.target.tagName !== 'INPUT') Sound.toggle(); });
         document.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
+        const m = location.pathname.match(/\/classic\/([^/]+)\//);
+        if (m) Scores.played(m[1]);
     }
 
     // Fit a canvas with a fixed virtual size into the stage, crisp on HiDPI. Returns the scale.
@@ -148,6 +150,12 @@ const Kit = (() => {
                     body: JSON.stringify({ name, score: Math.round(score), level: Math.round(level) }),
                 })).rankings || [];
             } catch { return null; }
+        },
+        // count one play per game and browser session (the hub sorts its tiles by plays)
+        played(game) {
+            const k = 'played.' + game;
+            try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch { /* private mode */ }
+            fetch(`${this.base}/plays?game=${encodeURIComponent(game)}`, { method: 'POST', keepalive: true }).catch(() => {});
         },
         qualifies: (list, score) => score > 0 && (list.length < 10 || score > list[list.length - 1].score),
 

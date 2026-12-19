@@ -432,6 +432,7 @@
     </div>
 
     <script src="game.js?v=20261212-7"></script>
+    <script>try { if (!sessionStorage.getItem('played.guetzli-jagd')) { sessionStorage.setItem('played.guetzli-jagd', '1'); fetch('/api/plays?game=guetzli-jagd', { method: 'POST', keepalive: true }).catch(() => {}); } } catch { /* private mode */ }</script>
     <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
