@@ -5,8 +5,8 @@
 const { $, store, fmt, Sound, showOverlay, vibrate } = Kit;
 const ROUND = 10, TIME = 15;
 
-// [question, right answer, ...wrong answers]
-const QUESTIONS = [
+// [question, right answer, ...wrong answers] in three levels; every round mixes all of them
+const EASY = [
     ['Vo welem Planet chunnt de Superman?', 'Krypton', 'Mars', 'Vulkan', 'Asgard'],
     ['I welere Stadt isch de Batman underwägs?', 'Gotham City', 'Metropolis', 'Star City', 'Central City'],
     ['Wie heisst de Spider-Man im normale Läbe?', 'Peter Parker', 'Bruce Wayne', 'Clark Kent', 'Tony Stark'],
@@ -24,31 +24,87 @@ const QUESTIONS = [
     ['I welere Stadt wohnt de Spider-Man?', 'New York', 'Chicago', 'Los Angeles', 'Gotham City'],
     ['Welli Heldegruppe füehrt de Professor X?', 'X-Men', 'Avengers', 'Justice League', 'Fantastic Four'],
     ['Bi welere Zitig schaffet de Clark Kent?', 'Daily Planet', 'Daily Bugle', 'Gotham Gazette', 'Metro News'],
-    ['Für welli Zitig fotografiert de Peter Parker?', 'Daily Bugle', 'Daily Planet', 'New York Post', 'Central Times'],
     ['Wie heisst de Brüeder vom Thor?', 'Loki', 'Odin', 'Heimdall', 'Balder'],
     ['Wie heisst de Captain America im normale Läbe?', 'Steve Rogers', 'Sam Wilson', 'Clint Barton', 'Nick Fury'],
-    ['Wie heisst d Black Widow mit richtigem Name?', 'Natasha Romanoff', 'Wanda Maximoff', 'Carol Danvers', 'Jean Grey'],
     ['Was cha de Ant-Man?', 'Schrumpfe', 'Flüüge', 'Füür spöie', 'Zaubere'],
-    ['Was isch de Doctor Strange gsi, bevor er zauberet hät?', 'Chirurg', 'Pilot', 'Polizist', 'Lehrer'],
-    ['Woher hät de Green Lantern sini Chraft?', 'Us emne Ring', 'Us emne Hammer', 'Us ere Spinne', 'Us emne Umhang'],
     ['Wie heisst de Clown-Gegner vom Batman?', 'Joker', 'Riddler', 'Pinguin', 'Bane'],
     ['Wie heisst d Tante vom Spider-Man?', 'May', 'Martha', 'Mary', 'Margret'],
-    ['Wie heisst de Superman uf Kryptonisch?', 'Kal-El', 'Jor-El', 'Zod', 'Bizarro'],
     ['Was für es Lasso hät d Wonder Woman?', 'S Lasso vo de Wahrheit', 'S Lasso vo de Ziit', 'S Füür-Lasso', 'S Iis-Lasso'],
     ['Vo welem Held isch de Robin de Partner?', 'Batman', 'Superman', 'Flash', 'Green Arrow'],
     ['Weli Farb hät de Hulk normalerwiis?', 'Grüen', 'Blau', 'Rot', 'Violett'],
     ['Weli Held chunnt us Asgard?', 'Thor', 'Vision', 'Hawkeye', 'Falcon'],
-    ['Wie heisst de Computer-Helfer vom Iron Man i de Film?', 'J.A.R.V.I.S.', 'HAL', 'K.I.T.T.', 'R2-D2'],
     ['Was isch bim Daredevil speziell?', 'Er isch blind', 'Er isch unsichtbar', 'Er cha flüüge', 'Er isch es Ross'],
     ['Was cha de Deadpool bsunders guet?', 'Sich sälber heile', 'Flüüge', 'Wätter mache', 'Schrumpfe'],
+    ['Was cha de Magneto beherrsche?', 'Metall', 'Füür', 'Wasser', 'Tier'],
+    ['Wie heisst s Gheimversteck vom Batman?', 'D Bathöhli', 'D Festig vo de Einsamkeit', 'De Stark Tower', 'S Sanctum'],
+    ['Wie heisst d Wonder Woman im normale Läbe?', 'Diana Prince', 'Lois Lane', 'Kara Danvers', 'Selina Kyle'],
+];
+const MEDIUM = [
+    ['Für welli Zitig fotografiert de Peter Parker?', 'Daily Bugle', 'Daily Planet', 'New York Post', 'Central Times'],
+    ['Wie heisst d Black Widow mit richtigem Name?', 'Natasha Romanoff', 'Wanda Maximoff', 'Carol Danvers', 'Jean Grey'],
+    ['Was isch de Doctor Strange gsi, bevor er zauberet hät?', 'Chirurg', 'Pilot', 'Polizist', 'Lehrer'],
+    ['Woher hät de Green Lantern sini Chraft?', 'Us emne Ring', 'Us emne Hammer', 'Us ere Spinne', 'Us emne Umhang'],
+    ['Wie heisst de Superman uf Kryptonisch?', 'Kal-El', 'Jor-El', 'Zod', 'Bizarro'],
+    ['Wie heisst de Computer-Helfer vom Iron Man i de Film?', 'J.A.R.V.I.S.', 'HAL', 'K.I.T.T.', 'R2-D2'],
     ['Was cha d Storm vo de X-Men stüüre?', 'S Wätter', 'Metall', 'D Ziit', 'Pflanze'],
     ['Weles Wort verwandlet de Billy Batson in en Superheld?', 'Shazam', 'Abrakadabra', 'Simsalabim', 'Hokuspokus'],
     ['Wie heisst d Catwoman mit richtigem Name?', 'Selina Kyle', 'Harley Quinn', 'Pamela Isley', 'Barbara Gordon'],
-    ['Was cha de Magneto beherrsche?', 'Metall', 'Füür', 'Wasser', 'Tier'],
-    ['Wie heisst s Gheimversteck vom Batman?', 'D Bathöhli', 'D Festig vo de Einsamkeit', 'De Stark Tower', 'S Sanctum'],
     ['Wie heisst de Black Panther mit richtigem Name?', 'T’Challa', 'M’Baku', 'N’Jadaka', 'Shuri'],
     ['Wie heisst d Captain Marvel mit richtigem Name?', 'Carol Danvers', 'Kamala Khan', 'Natasha Romanoff', 'Diana Prince'],
-    ['Wie heisst d Wonder Woman im normale Läbe?', 'Diana Prince', 'Lois Lane', 'Kara Danvers', 'Selina Kyle'],
+    ['Wie heisst de Planet vom He-Man?', 'Eternia', 'Etheria', 'Krypton', 'Arcadia'],
+    ['Wie heisst de He-Man im normale Läbe?', 'Prinz Adam', 'Prinz Eric', 'Prinz Leo', 'Prinz Duncan'],
+    ['Wie heisst de Erzfeind vom He-Man?', 'Skeletor', 'Hordak', 'Beast Man', 'Trap Jaw'],
+    ['Weli Burg beschützt de He-Man?', 'Castle Grayskull', 'Snake Mountain', 'Viper Tower', 'Bright Moon'],
+    ['Wie heisst de grüen Tiger, wo de He-Man reitet?', 'Battle Cat', 'Panthor', 'Swift Wind', 'Stridor'],
+    ['Wo hät de Skeletor sis Versteck?', 'Snake Mountain', 'Castle Grayskull', 'Fright Zone', 'Bright Moon'],
+    ['Wie heisst de chli, schwebend Zauberer bim He-Man?', 'Orko', 'Gwildor', 'Roboto', 'Moss Man'],
+    ['Was rüeft de Prinz Adam, bevor er zum He-Man wird?', 'Bi de Chraft vo Grayskull!', 'Avengers, sammle!', 'Shazam!', 'Hulk zerschmettere!'],
+    ['Wie heisst d Zwillingsschwöster vom Prinz Adam?', 'Adora', 'Teela', 'Evil-Lyn', 'Glimmer'],
+    ['Weli Infinity-Stei hät de Vision i de Stirn?', 'De Gedankestei', 'De Ziitstei', 'De Seelestei', 'De Machtstei'],
+    ['Wievill Infinity-Stei gits?', 'Sächs', 'Vier', 'Füf', 'Sibe'],
+    ['I welere Stadt wohnt de Flash (Barry Allen)?', 'Central City', 'Star City', 'Coast City', 'Gotham City'],
+    ['Weli Superheld beschützt Star City?', 'Green Arrow', 'Flash', 'Aquaman', 'Cyborg'],
+    ['Wie heisst s Versteck vom Superman im ewige Iis?', 'D Festig vo de Einsamkeit', 'D Bathöhli', 'De Watchtower', 'S Sanctum Sanctorum'],
+    ['Wie heisst de Vater vom Thor?', 'Odin', 'Loki', 'Heimdall', 'Surtur'],
+    ['Weli Adoptivtochter vom Thanos hät grüeni Huut?', 'Gamora', 'Nebula', 'Mantis', 'Proxima Midnight'],
+    ['Wie heisst de Waschbär bi de Guardians of the Galaxy?', 'Rocket', 'Groot', 'Drax', 'Yondu'],
+    ['Wer regiert Latveria mit ere Metallmaske?', 'Doctor Doom', 'Magneto', 'Ultron', 'Red Skull'],
+    ['Weli X-Man schüüsst Laserstrahle us de Auge?', 'Cyclops', 'Beast', 'Iceman', 'Angel'],
+    ['Wie heisst de glatzig Erzfeind vom Superman?', 'Lex Luthor', 'Brainiac', 'Darkseid', 'General Zod'],
+    ['Wie heisst d Reporterin und Fründin vom Superman?', 'Lois Lane', 'Lana Lang', 'Vicki Vale', 'Iris West'],
+    ['Wie heisst de Star-Lord im normale Läbe?', 'Peter Quill', 'Peter Parker', 'Scott Lang', 'Wade Wilson'],
+    ['Wie heisst de neu Hammer, eigentlich e Axt, vom Thor i «Infinity War»?', 'Stormbreaker', 'Mjölnir', 'Gungnir', 'Jarnbjorn'],
+    ['Wie heisst de erschti Film vom Marvel Cinematic Universe (2008)?', 'Iron Man', 'Der unglaubliche Hulk', 'Thor', 'Captain America'],
+    ['Wer hät de Iron Man i de Marvel-Film gspielt?', 'Robert Downey Jr.', 'Chris Evans', 'Mark Ruffalo', 'Jeremy Renner'],
+];
+const NERD = [
+    ['Wie heisst de Battle Cat, wenn er nume en ängstliche Tiger isch?', 'Cringer', 'Panthor', 'Kitty', 'Clawful'],
+    ['Wer isch de Waffemeister vo Eternia und Ziehvater vo de Teela?', 'Man-At-Arms', 'King Randor', 'Stratos', 'Ram Man'],
+    ['Weli Spielzüüg-Firma hät 1982 d «Masters of the Universe»-Figure usebracht?', 'Mattel', 'Hasbro', 'Kenner', 'Lego'],
+    ['Wie heisst d Zauberin, wo em Skeletor dient und ihn gern verrate würd?', 'Evil-Lyn', 'Shadow Weaver', 'Catra', 'Teela'],
+    ['I welem Heft isch de Batman 1939 s erschte Mal uftaucht?', 'Detective Comics #27', 'Action Comics #1', 'Amazing Fantasy #15', 'Tales of Suspense #39'],
+    ['I welem Heft isch de Spider-Man 1962 s erschte Mal uftaucht?', 'Amazing Fantasy #15', 'Detective Comics #27', 'Fantastic Four #1', 'Strange Tales #110'],
+    ['I welem Jahr isch de Superman s erschte Mal erschiene?', '1938', '1929', '1945', '1952'],
+    ['Wer hät de Superman erfunde?', 'Jerry Siegel und Joe Shuster', 'Stan Lee und Jack Kirby', 'Bob Kane und Bill Finger', 'Alan Moore und Dave Gibbons'],
+    ['Wer hät zäme mit em Steve Ditko de Spider-Man erfunde?', 'Stan Lee', 'Jack Kirby', 'Bob Kane', 'Frank Miller'],
+    ['Wie heisst de Wolverine mit sim richtige Geburtsname?', 'James Howlett', 'Logan Summers', 'Victor Creed', 'Scott Howlett'],
+    ['Wie heisst de Cyclops mit richtigem Name?', 'Scott Summers', 'Hank McCoy', 'Bobby Drake', 'Warren Worthington'],
+    ['Wie heisst de Vater vom Superman uf Krypton?', 'Jor-El', 'Kal-El', 'Zor-El', 'Dru-Zod'],
+    ['Vo welem Planet (oder Mond) stammt de Thanos?', 'Titan', 'Xandar', 'Sakaar', 'Hala'],
+    ['Wie heisst de Hund vom Superman?', 'Krypto', 'Ace', 'Streaky', 'Comet'],
+    ['Wie heisst de schnäll Erzfeind vom Flash im gälbe Aazug?', 'Reverse-Flash', 'Captain Cold', 'Gorilla Grodd', 'Mirror Master'],
+    ['Weli Farb hät de Ring vom Sinestro?', 'Gälb', 'Grüen', 'Rot', 'Violett'],
+    ['Weli Robin wird spöter zum Nightwing?', 'Dick Grayson', 'Jason Todd', 'Tim Drake', 'Damian Wayne'],
+    ['Was isch d Harley Quinn vorher gsi?', 'Psychiaterin im Arkham Asylum', 'Polizistin in Gotham', 'Zirkus-Artistin', 'Reporterin'],
+    ['Wie heisst d Frau vom Mister Fantastic?', 'Sue Storm', 'Jean Grey', 'Janet van Dyne', 'Pepper Potts'],
+    ['Wer isch de Ghost Rider, wo sini Seel verchauft hät?', 'Johnny Blaze', 'Johnny Storm', 'Matt Murdock', 'Marc Spector'],
+    ['Wie heisst de Erfinder vom Batman, wo zäme mit em Bill Finger gschaffet hät?', 'Bob Kane', 'Stan Lee', 'Joe Shuster', 'Will Eisner'],
+    ['Was bedütet s Zeiche uf de Bruscht vom Superman uf Kryptonisch?', 'Hoffnig', 'Chraft', 'Friede', 'Familie'],
+];
+const LEVELS = [
+    { list: EASY, n: 3, mult: 1, label: '' },
+    { list: MEDIUM, n: 4, mult: 1.5, label: '💪 Schwirig' },
+    { list: NERD, n: 3, mult: 2, label: '🤓 Nerd-Frog' },
 ];
 
 const game = {
@@ -64,22 +120,27 @@ function shuffle(a) {
 
 function newGame() {
     Sound.unlock();
-    // avoid the questions of the last round when possible
-    const lastSeen = new Set(store.get('superheldeQuiz.seen', []));
-    const fresh = shuffle(QUESTIONS.filter(q => !lastSeen.has(q[0])));
-    const list = fresh.length >= ROUND ? fresh.slice(0, ROUND) : shuffle([...fresh, ...shuffle(QUESTIONS.filter(q => lastSeen.has(q[0])))]).slice(0, ROUND);
-    store.set('superheldeQuiz.seen', list.map(q => q[0]));
+    // per level, prefer questions not seen in the last rounds; easy first, nerd last
+    const seen = new Set(store.get('superheldeQuiz.seen', []));
+    const list = [];
+    for (const [lvl, L] of LEVELS.entries()) {
+        const pool = shuffle(L.list.filter(q => !seen.has(q[0]))).concat(shuffle(L.list.filter(q => seen.has(q[0]))));
+        for (const q of pool.slice(0, L.n)) list.push({ q, lvl });
+    }
+    // remember about two rounds' worth so questions do not repeat too soon
+    store.set('superheldeQuiz.seen', [...list.map(x => x.q[0]), ...seen].slice(0, 2 * ROUND));
     Object.assign(game, { state: 'play', list, i: 0, score: 0, right: 0, streak: 0, bestStreak: 0, joker: true });
     showOverlay(null);
     ask();
 }
 
 function ask() {
-    const q = game.list[game.i];
+    const { q, lvl } = game.list[game.i];
     game.answers = shuffle(q.slice(1).map((text, k) => ({ text, ok: k === 0 })));
     game.left = TIME;
     game.locked = false;
-    $('qNum').textContent = `Frog ${game.i + 1} vo ${ROUND}`;
+    $('qNum').textContent = `Frog ${game.i + 1} vo ${ROUND}` + (LEVELS[lvl].label ? ` · ${LEVELS[lvl].label}` : '');
+    $('card').dataset.lvl = lvl;
     $('question').textContent = q[0];
     const box = $('answers');
     box.textContent = '';
@@ -118,7 +179,7 @@ function answer(k) {
         game.right++;
         game.streak++;
         game.bestStreak = Math.max(game.bestStreak, game.streak);
-        let pts = 100 + Math.ceil(game.left) * 10;
+        let pts = Math.round((100 + Math.ceil(game.left) * 10) * LEVELS[game.list[game.i].lvl].mult);
         if (game.streak >= 3) pts += 50 * (game.streak - 2);
         game.score += pts;
         flash(`Richtig! +${pts}` + (game.streak >= 3 ? ` 🔥 ${game.streak}er-Serie` : ''), 'good');
