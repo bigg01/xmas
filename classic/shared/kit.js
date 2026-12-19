@@ -132,6 +132,17 @@ const Kit = (() => {
         });
     }
 
+    // Leaderboard wording: Swiss German by default, <html lang="de"> or "en" pages get their own
+    const SCORE_TEXT = {
+        gsw: { title: '🏆 Bestenliste', loading: 'Lade…', offline: '❄️ D Bestenliste isch grad iigschneit', empty: 'No leer – bis du de Erscht!',
+            cheer: (s, u) => `🎉 ${s} ${u} – das langet für d Bestenliste!`, name: 'Din Name', enter: 'Iitrage', unit: 'Pünkt' },
+        de: { title: '🏆 Bestenliste', loading: 'Lade…', offline: '❄️ Die Bestenliste ist gerade eingeschneit', empty: 'Noch leer – sei die oder der Erste!',
+            cheer: (s, u) => `🎉 ${s} ${u} – das reicht für die Bestenliste!`, name: 'Dein Name', enter: 'Eintragen', unit: 'Punkte' },
+        en: { title: '🏆 Leaderboard', loading: 'Loading…', offline: '❄️ The leaderboard is snowed in right now', empty: 'Still empty – be the first!',
+            cheer: (s, u) => `🎉 ${s} ${u} – that makes the leaderboard!`, name: 'Your name', enter: 'Submit', unit: 'points' },
+    };
+    const scoreText = () => SCORE_TEXT[document.documentElement.lang] || SCORE_TEXT.gsw;
+
     // Global per-game leaderboard (Go backend, same origin /api)
     const Scores = {
         base: '/api',
@@ -166,19 +177,21 @@ const Kit = (() => {
         qualifies: (list, score) => score > 0 && (list.length < 10 || score > list[list.length - 1].score),
 
         // Render the board into `el` and, if the score makes the top 10, a name form to enter it.
-        async show(el, game, score, level = 0, unit = 'Pünkt') {
+        async show(el, game, score, level = 0, unit) {
+            const L = scoreText();
+            unit = unit || L.unit;
             const token = (el._token = (el._token || 0) + 1);
             const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
             el.textContent = '';
             el.classList.add('scores');
-            el.appendChild(h('h3', '', '🏆 Bestenliste'));
+            el.appendChild(h('h3', '', L.title));
             const ol = h('ol');
             el.appendChild(ol);
-            ol.appendChild(h('li', 'muted', 'Lade…'));
+            ol.appendChild(h('li', 'muted', L.loading));
             const draw = (list, mine) => {
                 ol.textContent = '';
-                if (!list) { ol.appendChild(h('li', 'muted', '❄️ D Bestenliste isch grad iigschneit')); return; }
-                if (!list.length) { ol.appendChild(h('li', 'muted', 'No leer – bis du de Erscht!')); return; }
+                if (!list) { ol.appendChild(h('li', 'muted', L.offline)); return; }
+                if (!list.length) { ol.appendChild(h('li', 'muted', L.empty)); return; }
                 let marked = false;
                 list.forEach((r, i) => {
                     const li = h('li', !marked && mine && r.name === mine.name && r.score === mine.score ? 'me' : '');
@@ -194,10 +207,10 @@ const Kit = (() => {
             draw(list);
             if (!list || !this.qualifies(list, score)) return;
             const form = h('form', 'enter');
-            form.appendChild(h('div', 'cheer', `🎉 ${fmt(score)} ${unit} – das langet für d Bestenliste!`));
+            form.appendChild(h('div', 'cheer', L.cheer(fmt(score), unit)));
             const input = h('input');
-            Object.assign(input, { type: 'text', maxLength: 15, placeholder: 'Din Name', value: this.name(), autocomplete: 'nickname', enterKeyHint: 'done' });
-            const btn = h('button', 'btn small', 'Iitrage');
+            Object.assign(input, { type: 'text', maxLength: 15, placeholder: L.name, value: this.name(), autocomplete: 'nickname', enterKeyHint: 'done' });
+            const btn = h('button', 'btn small', L.enter);
             btn.type = 'submit';
             const row = h('div', 'enter-row');
             row.append(input, btn);

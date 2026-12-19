@@ -1,4 +1,4 @@
-// Superhelde-Quiz – 10 random superhero trivia questions per round, 15 s each.
+// Superhelden-Quiz – 10 random superhero trivia questions per round, 15 s each.
 // Points: 100 + 10 per second left, streak bonus from 3 right answers in a row; one 50:50 joker per round.
 'use strict';
 
@@ -7,104 +7,104 @@ const ROUND = 10, TIME = 15;
 
 // [question, right answer, ...wrong answers] in three levels; every round mixes all of them
 const EASY = [
-    ['Vo welem Planet chunnt de Superman?', 'Krypton', 'Mars', 'Vulkan', 'Asgard'],
-    ['I welere Stadt isch de Batman underwägs?', 'Gotham City', 'Metropolis', 'Star City', 'Central City'],
-    ['Wie heisst de Spider-Man im normale Läbe?', 'Peter Parker', 'Bruce Wayne', 'Clark Kent', 'Tony Stark'],
-    ['Wer steckt im Iron-Man-Aazug?', 'Tony Stark', 'Steve Rogers', 'Bruce Banner', 'Peter Quill'],
-    ['Wie heisst de Hammer vom Thor?', 'Mjölnir', 'Excalibur', 'Gungnir', 'Durendal'],
-    ['Uf welere Insle isch d Wonder Woman ufgwachse?', 'Themyscira', 'Atlantis', 'Avalon', 'Genosha'],
-    ['Vo welem Land isch de Black Panther König?', 'Wakanda', 'Latveria', 'Sokovia', 'Genosha'],
-    ['Wer verwandlet sich i de Hulk?', 'Bruce Banner', 'Bruce Wayne', 'Barry Allen', 'Scott Lang'],
-    ['Us welem Metall isch de Schild vom Captain America?', 'Vibranium', 'Adamantium', 'Titan', 'Kryptonit'],
-    ['Us welem Metall sind d Chralle vom Wolverine?', 'Adamantium', 'Vibranium', 'Stahl', 'Gold'],
-    ['Was macht de Superman schwach?', 'Kryptonit', 'Silber', 'Chnobli', 'Wasser'],
-    ['Was isch d Superchraft vom Flash?', 'Superschnälligkeit', 'Unsichtbarkeit', 'Gedanke läse', 'Flüüge'],
-    ['Vo welem Unterwasser-Riich isch de Aquaman König?', 'Atlantis', 'Wakanda', 'Asgard', 'Krypton'],
-    ['Wie heisst de Butler vom Batman?', 'Alfred', 'James', 'Sebastian', 'Albert'],
-    ['I welere Stadt wohnt de Spider-Man?', 'New York', 'Chicago', 'Los Angeles', 'Gotham City'],
-    ['Welli Heldegruppe füehrt de Professor X?', 'X-Men', 'Avengers', 'Justice League', 'Fantastic Four'],
-    ['Bi welere Zitig schaffet de Clark Kent?', 'Daily Planet', 'Daily Bugle', 'Gotham Gazette', 'Metro News'],
-    ['Wie heisst de Brüeder vom Thor?', 'Loki', 'Odin', 'Heimdall', 'Balder'],
-    ['Wie heisst de Captain America im normale Läbe?', 'Steve Rogers', 'Sam Wilson', 'Clint Barton', 'Nick Fury'],
-    ['Was cha de Ant-Man?', 'Schrumpfe', 'Flüüge', 'Füür spöie', 'Zaubere'],
-    ['Wie heisst de Clown-Gegner vom Batman?', 'Joker', 'Riddler', 'Pinguin', 'Bane'],
-    ['Wie heisst d Tante vom Spider-Man?', 'May', 'Martha', 'Mary', 'Margret'],
-    ['Was für es Lasso hät d Wonder Woman?', 'S Lasso vo de Wahrheit', 'S Lasso vo de Ziit', 'S Füür-Lasso', 'S Iis-Lasso'],
-    ['Vo welem Held isch de Robin de Partner?', 'Batman', 'Superman', 'Flash', 'Green Arrow'],
-    ['Weli Farb hät de Hulk normalerwiis?', 'Grüen', 'Blau', 'Rot', 'Violett'],
-    ['Weli Held chunnt us Asgard?', 'Thor', 'Vision', 'Hawkeye', 'Falcon'],
-    ['Was isch bim Daredevil speziell?', 'Er isch blind', 'Er isch unsichtbar', 'Er cha flüüge', 'Er isch es Ross'],
-    ['Was cha de Deadpool bsunders guet?', 'Sich sälber heile', 'Flüüge', 'Wätter mache', 'Schrumpfe'],
-    ['Was cha de Magneto beherrsche?', 'Metall', 'Füür', 'Wasser', 'Tier'],
-    ['Wie heisst s Gheimversteck vom Batman?', 'D Bathöhli', 'D Festig vo de Einsamkeit', 'De Stark Tower', 'S Sanctum'],
-    ['Wie heisst d Wonder Woman im normale Läbe?', 'Diana Prince', 'Lois Lane', 'Kara Danvers', 'Selina Kyle'],
+    ['Von welchem Planeten stammt Superman?', 'Krypton', 'Mars', 'Vulkan', 'Asgard'],
+    ['In welcher Stadt ist Batman unterwegs?', 'Gotham City', 'Metropolis', 'Star City', 'Central City'],
+    ['Wie heisst Spider-Man im normalen Leben?', 'Peter Parker', 'Bruce Wayne', 'Clark Kent', 'Tony Stark'],
+    ['Wer steckt im Iron-Man-Anzug?', 'Tony Stark', 'Steve Rogers', 'Bruce Banner', 'Peter Quill'],
+    ['Wie heisst Thors Hammer?', 'Mjölnir', 'Excalibur', 'Gungnir', 'Durendal'],
+    ['Auf welcher Insel ist Wonder Woman aufgewachsen?', 'Themyscira', 'Atlantis', 'Avalon', 'Genosha'],
+    ['Von welchem Land ist Black Panther König?', 'Wakanda', 'Latveria', 'Sokovia', 'Genosha'],
+    ['Wer verwandelt sich in den Hulk?', 'Bruce Banner', 'Bruce Wayne', 'Barry Allen', 'Scott Lang'],
+    ['Aus welchem Metall ist Captain Americas Schild?', 'Vibranium', 'Adamantium', 'Titan', 'Kryptonit'],
+    ['Aus welchem Metall sind Wolverines Krallen?', 'Adamantium', 'Vibranium', 'Stahl', 'Gold'],
+    ['Was macht Superman schwach?', 'Kryptonit', 'Silber', 'Knoblauch', 'Wasser'],
+    ['Was ist die Superkraft von Flash?', 'Supergeschwindigkeit', 'Unsichtbarkeit', 'Gedankenlesen', 'Fliegen'],
+    ['Über welches Unterwasserreich herrscht Aquaman?', 'Atlantis', 'Wakanda', 'Asgard', 'Krypton'],
+    ['Wie heisst Batmans Butler?', 'Alfred', 'James', 'Sebastian', 'Albert'],
+    ['In welcher Stadt wohnt Spider-Man?', 'New York', 'Chicago', 'Los Angeles', 'Gotham City'],
+    ['Welche Heldengruppe führt Professor X?', 'X-Men', 'Avengers', 'Justice League', 'Fantastic Four'],
+    ['Bei welcher Zeitung arbeitet Clark Kent?', 'Daily Planet', 'Daily Bugle', 'Gotham Gazette', 'Metro News'],
+    ['Wie heisst Thors Bruder?', 'Loki', 'Odin', 'Heimdall', 'Balder'],
+    ['Wie heisst Captain America im normalen Leben?', 'Steve Rogers', 'Sam Wilson', 'Clint Barton', 'Nick Fury'],
+    ['Was kann Ant-Man?', 'Schrumpfen', 'Fliegen', 'Feuer speien', 'Zaubern'],
+    ['Wie heisst Batmans Gegenspieler im Clownskostüm?', 'Joker', 'Riddler', 'Pinguin', 'Bane'],
+    ['Wie heisst Spider-Mans Tante?', 'May', 'Martha', 'Mary', 'Margret'],
+    ['Was für ein Lasso hat Wonder Woman?', 'Das Lasso der Wahrheit', 'Das Lasso der Zeit', 'Das Feuer-Lasso', 'Das Eis-Lasso'],
+    ['Wessen Partner ist Robin?', 'Batman', 'Superman', 'Flash', 'Green Arrow'],
+    ['Welche Farbe hat der Hulk normalerweise?', 'Grün', 'Blau', 'Rot', 'Violett'],
+    ['Welcher Held stammt aus Asgard?', 'Thor', 'Vision', 'Hawkeye', 'Falcon'],
+    ['Was ist an Daredevil besonders?', 'Er ist blind', 'Er ist unsichtbar', 'Er kann fliegen', 'Er ist ein Pferd'],
+    ['Was kann Deadpool besonders gut?', 'Sich selbst heilen', 'Fliegen', 'Das Wetter machen', 'Schrumpfen'],
+    ['Was kann Magneto beherrschen?', 'Metall', 'Feuer', 'Wasser', 'Tiere'],
+    ['Wie heisst Batmans geheimes Versteck?', 'Die Bathöhle', 'Die Festung der Einsamkeit', 'Der Stark Tower', 'Das Sanctum'],
+    ['Wie heisst Wonder Woman im normalen Leben?', 'Diana Prince', 'Lois Lane', 'Kara Danvers', 'Selina Kyle'],
 ];
 const MEDIUM = [
-    ['Für welli Zitig fotografiert de Peter Parker?', 'Daily Bugle', 'Daily Planet', 'New York Post', 'Central Times'],
-    ['Wie heisst d Black Widow mit richtigem Name?', 'Natasha Romanoff', 'Wanda Maximoff', 'Carol Danvers', 'Jean Grey'],
-    ['Was isch de Doctor Strange gsi, bevor er zauberet hät?', 'Chirurg', 'Pilot', 'Polizist', 'Lehrer'],
-    ['Woher hät de Green Lantern sini Chraft?', 'Us emne Ring', 'Us emne Hammer', 'Us ere Spinne', 'Us emne Umhang'],
-    ['Wie heisst de Superman uf Kryptonisch?', 'Kal-El', 'Jor-El', 'Zod', 'Bizarro'],
-    ['Wie heisst de Computer-Helfer vom Iron Man i de Film?', 'J.A.R.V.I.S.', 'HAL', 'K.I.T.T.', 'R2-D2'],
-    ['Was cha d Storm vo de X-Men stüüre?', 'S Wätter', 'Metall', 'D Ziit', 'Pflanze'],
-    ['Weles Wort verwandlet de Billy Batson in en Superheld?', 'Shazam', 'Abrakadabra', 'Simsalabim', 'Hokuspokus'],
-    ['Wie heisst d Catwoman mit richtigem Name?', 'Selina Kyle', 'Harley Quinn', 'Pamela Isley', 'Barbara Gordon'],
-    ['Wie heisst de Black Panther mit richtigem Name?', 'T’Challa', 'M’Baku', 'N’Jadaka', 'Shuri'],
-    ['Wie heisst d Captain Marvel mit richtigem Name?', 'Carol Danvers', 'Kamala Khan', 'Natasha Romanoff', 'Diana Prince'],
-    ['Wie heisst de Planet vom He-Man?', 'Eternia', 'Etheria', 'Krypton', 'Arcadia'],
-    ['Wie heisst de He-Man im normale Läbe?', 'Prinz Adam', 'Prinz Eric', 'Prinz Leo', 'Prinz Duncan'],
-    ['Wie heisst de Erzfeind vom He-Man?', 'Skeletor', 'Hordak', 'Beast Man', 'Trap Jaw'],
-    ['Weli Burg beschützt de He-Man?', 'Castle Grayskull', 'Snake Mountain', 'Viper Tower', 'Bright Moon'],
-    ['Wie heisst de grüen Tiger, wo de He-Man reitet?', 'Battle Cat', 'Panthor', 'Swift Wind', 'Stridor'],
-    ['Wo hät de Skeletor sis Versteck?', 'Snake Mountain', 'Castle Grayskull', 'Fright Zone', 'Bright Moon'],
-    ['Wie heisst de chli, schwebend Zauberer bim He-Man?', 'Orko', 'Gwildor', 'Roboto', 'Moss Man'],
-    ['Was rüeft de Prinz Adam, bevor er zum He-Man wird?', 'Bi de Chraft vo Grayskull!', 'Avengers, sammle!', 'Shazam!', 'Hulk zerschmettere!'],
-    ['Wie heisst d Zwillingsschwöster vom Prinz Adam?', 'Adora', 'Teela', 'Evil-Lyn', 'Glimmer'],
-    ['Weli Infinity-Stei hät de Vision i de Stirn?', 'De Gedankestei', 'De Ziitstei', 'De Seelestei', 'De Machtstei'],
-    ['Wievill Infinity-Stei gits?', 'Sächs', 'Vier', 'Füf', 'Sibe'],
-    ['I welere Stadt wohnt de Flash (Barry Allen)?', 'Central City', 'Star City', 'Coast City', 'Gotham City'],
-    ['Weli Superheld beschützt Star City?', 'Green Arrow', 'Flash', 'Aquaman', 'Cyborg'],
-    ['Wie heisst s Versteck vom Superman im ewige Iis?', 'D Festig vo de Einsamkeit', 'D Bathöhli', 'De Watchtower', 'S Sanctum Sanctorum'],
-    ['Wie heisst de Vater vom Thor?', 'Odin', 'Loki', 'Heimdall', 'Surtur'],
-    ['Weli Adoptivtochter vom Thanos hät grüeni Huut?', 'Gamora', 'Nebula', 'Mantis', 'Proxima Midnight'],
-    ['Wie heisst de Waschbär bi de Guardians of the Galaxy?', 'Rocket', 'Groot', 'Drax', 'Yondu'],
-    ['Wer regiert Latveria mit ere Metallmaske?', 'Doctor Doom', 'Magneto', 'Ultron', 'Red Skull'],
-    ['Weli X-Man schüüsst Laserstrahle us de Auge?', 'Cyclops', 'Beast', 'Iceman', 'Angel'],
-    ['Wie heisst de glatzig Erzfeind vom Superman?', 'Lex Luthor', 'Brainiac', 'Darkseid', 'General Zod'],
-    ['Wie heisst d Reporterin und Fründin vom Superman?', 'Lois Lane', 'Lana Lang', 'Vicki Vale', 'Iris West'],
-    ['Wie heisst de Star-Lord im normale Läbe?', 'Peter Quill', 'Peter Parker', 'Scott Lang', 'Wade Wilson'],
-    ['Wie heisst de neu Hammer, eigentlich e Axt, vom Thor i «Infinity War»?', 'Stormbreaker', 'Mjölnir', 'Gungnir', 'Jarnbjorn'],
-    ['Wie heisst de erschti Film vom Marvel Cinematic Universe (2008)?', 'Iron Man', 'Der unglaubliche Hulk', 'Thor', 'Captain America'],
-    ['Wer hät de Iron Man i de Marvel-Film gspielt?', 'Robert Downey Jr.', 'Chris Evans', 'Mark Ruffalo', 'Jeremy Renner'],
+    ['Für welche Zeitung fotografiert Peter Parker?', 'Daily Bugle', 'Daily Planet', 'New York Post', 'Central Times'],
+    ['Wie heisst Black Widow mit richtigem Namen?', 'Natasha Romanoff', 'Wanda Maximoff', 'Carol Danvers', 'Jean Grey'],
+    ['Was war Doctor Strange, bevor er zauberte?', 'Chirurg', 'Pilot', 'Polizist', 'Lehrer'],
+    ['Woher hat Green Lantern seine Kraft?', 'Aus einem Ring', 'Aus einem Hammer', 'Von einer Spinne', 'Aus einem Umhang'],
+    ['Wie heisst Superman auf Kryptonisch?', 'Kal-El', 'Jor-El', 'Zod', 'Bizarro'],
+    ['Wie heisst Iron Mans Computerhelfer in den Filmen?', 'J.A.R.V.I.S.', 'HAL', 'K.I.T.T.', 'R2-D2'],
+    ['Was kann Storm von den X-Men steuern?', 'Das Wetter', 'Metall', 'Die Zeit', 'Pflanzen'],
+    ['Welches Wort verwandelt Billy Batson in einen Superhelden?', 'Shazam', 'Abrakadabra', 'Simsalabim', 'Hokuspokus'],
+    ['Wie heisst Catwoman mit richtigem Namen?', 'Selina Kyle', 'Harley Quinn', 'Pamela Isley', 'Barbara Gordon'],
+    ['Wie heisst Black Panther mit richtigem Namen?', 'T’Challa', 'M’Baku', 'N’Jadaka', 'Shuri'],
+    ['Wie heisst Captain Marvel mit richtigem Namen?', 'Carol Danvers', 'Kamala Khan', 'Natasha Romanoff', 'Diana Prince'],
+    ['Wie heisst He-Mans Planet?', 'Eternia', 'Etheria', 'Krypton', 'Arcadia'],
+    ['Wie heisst He-Man im normalen Leben?', 'Prinz Adam', 'Prinz Eric', 'Prinz Leo', 'Prinz Duncan'],
+    ['Wie heisst He-Mans Erzfeind?', 'Skeletor', 'Hordak', 'Beast Man', 'Trap Jaw'],
+    ['Welche Burg beschützt He-Man?', 'Castle Grayskull', 'Snake Mountain', 'Viper Tower', 'Bright Moon'],
+    ['Wie heisst der grüne Tiger, auf dem He-Man reitet?', 'Battle Cat', 'Panthor', 'Swift Wind', 'Stridor'],
+    ['Wo hat Skeletor sein Versteck?', 'Snake Mountain', 'Castle Grayskull', 'Fright Zone', 'Bright Moon'],
+    ['Wie heisst der kleine, schwebende Zauberer bei He-Man?', 'Orko', 'Gwildor', 'Roboto', 'Moss Man'],
+    ['Was ruft Prinz Adam, bevor er zu He-Man wird?', 'Bei der Macht von Grayskull!', 'Avengers, sammeln!', 'Shazam!', 'Hulk zerschmettern!'],
+    ['Wie heisst Prinz Adams Zwillingsschwester?', 'Adora', 'Teela', 'Evil-Lyn', 'Glimmer'],
+    ['Welchen Infinity-Stein trägt Vision in der Stirn?', 'Den Gedankenstein', 'Den Zeitstein', 'Den Seelenstein', 'Den Machtstein'],
+    ['Wie viele Infinity-Steine gibt es?', 'Sechs', 'Vier', 'Fünf', 'Sieben'],
+    ['In welcher Stadt wohnt Flash (Barry Allen)?', 'Central City', 'Star City', 'Coast City', 'Gotham City'],
+    ['Welcher Superheld beschützt Star City?', 'Green Arrow', 'Flash', 'Aquaman', 'Cyborg'],
+    ['Wie heisst Supermans Versteck im ewigen Eis?', 'Die Festung der Einsamkeit', 'Die Bathöhle', 'Der Watchtower', 'Das Sanctum Sanctorum'],
+    ['Wie heisst Thors Vater?', 'Odin', 'Loki', 'Heimdall', 'Surtur'],
+    ['Welche Adoptivtochter von Thanos hat grüne Haut?', 'Gamora', 'Nebula', 'Mantis', 'Proxima Midnight'],
+    ['Wie heisst der Waschbär bei den Guardians of the Galaxy?', 'Rocket', 'Groot', 'Drax', 'Yondu'],
+    ['Wer regiert Latveria mit einer Metallmaske?', 'Doctor Doom', 'Magneto', 'Ultron', 'Red Skull'],
+    ['Welcher X-Man schiesst Laserstrahlen aus den Augen?', 'Cyclops', 'Beast', 'Iceman', 'Angel'],
+    ['Wie heisst Supermans glatzköpfiger Erzfeind?', 'Lex Luthor', 'Brainiac', 'Darkseid', 'General Zod'],
+    ['Wie heisst Supermans Reporterkollegin und Freundin?', 'Lois Lane', 'Lana Lang', 'Vicki Vale', 'Iris West'],
+    ['Wie heisst Star-Lord im normalen Leben?', 'Peter Quill', 'Peter Parker', 'Scott Lang', 'Wade Wilson'],
+    ['Wie heisst Thors neue Waffe, eigentlich eine Axt, in «Infinity War»?', 'Stormbreaker', 'Mjölnir', 'Gungnir', 'Jarnbjorn'],
+    ['Wie heisst der erste Film des Marvel Cinematic Universe (2008)?', 'Iron Man', 'Der unglaubliche Hulk', 'Thor', 'Captain America'],
+    ['Wer spielte Iron Man in den Marvel-Filmen?', 'Robert Downey Jr.', 'Chris Evans', 'Mark Ruffalo', 'Jeremy Renner'],
 ];
 const NERD = [
-    ['Wie heisst de Battle Cat, wenn er nume en ängstliche Tiger isch?', 'Cringer', 'Panthor', 'Kitty', 'Clawful'],
-    ['Wer isch de Waffemeister vo Eternia und Ziehvater vo de Teela?', 'Man-At-Arms', 'King Randor', 'Stratos', 'Ram Man'],
-    ['Weli Spielzüüg-Firma hät 1982 d «Masters of the Universe»-Figure usebracht?', 'Mattel', 'Hasbro', 'Kenner', 'Lego'],
-    ['Wie heisst d Zauberin, wo em Skeletor dient und ihn gern verrate würd?', 'Evil-Lyn', 'Shadow Weaver', 'Catra', 'Teela'],
-    ['I welem Heft isch de Batman 1939 s erschte Mal uftaucht?', 'Detective Comics #27', 'Action Comics #1', 'Amazing Fantasy #15', 'Tales of Suspense #39'],
-    ['I welem Heft isch de Spider-Man 1962 s erschte Mal uftaucht?', 'Amazing Fantasy #15', 'Detective Comics #27', 'Fantastic Four #1', 'Strange Tales #110'],
-    ['I welem Jahr isch de Superman s erschte Mal erschiene?', '1938', '1929', '1945', '1952'],
-    ['Wer hät de Superman erfunde?', 'Jerry Siegel und Joe Shuster', 'Stan Lee und Jack Kirby', 'Bob Kane und Bill Finger', 'Alan Moore und Dave Gibbons'],
-    ['Wer hät zäme mit em Steve Ditko de Spider-Man erfunde?', 'Stan Lee', 'Jack Kirby', 'Bob Kane', 'Frank Miller'],
-    ['Wie heisst de Wolverine mit sim richtige Geburtsname?', 'James Howlett', 'Logan Summers', 'Victor Creed', 'Scott Howlett'],
-    ['Wie heisst de Cyclops mit richtigem Name?', 'Scott Summers', 'Hank McCoy', 'Bobby Drake', 'Warren Worthington'],
-    ['Wie heisst de Vater vom Superman uf Krypton?', 'Jor-El', 'Kal-El', 'Zor-El', 'Dru-Zod'],
-    ['Vo welem Planet (oder Mond) stammt de Thanos?', 'Titan', 'Xandar', 'Sakaar', 'Hala'],
-    ['Wie heisst de Hund vom Superman?', 'Krypto', 'Ace', 'Streaky', 'Comet'],
-    ['Wie heisst de schnäll Erzfeind vom Flash im gälbe Aazug?', 'Reverse-Flash', 'Captain Cold', 'Gorilla Grodd', 'Mirror Master'],
-    ['Weli Farb hät de Ring vom Sinestro?', 'Gälb', 'Grüen', 'Rot', 'Violett'],
-    ['Weli Robin wird spöter zum Nightwing?', 'Dick Grayson', 'Jason Todd', 'Tim Drake', 'Damian Wayne'],
-    ['Was isch d Harley Quinn vorher gsi?', 'Psychiaterin im Arkham Asylum', 'Polizistin in Gotham', 'Zirkus-Artistin', 'Reporterin'],
-    ['Wie heisst d Frau vom Mister Fantastic?', 'Sue Storm', 'Jean Grey', 'Janet van Dyne', 'Pepper Potts'],
-    ['Wer isch de Ghost Rider, wo sini Seel verchauft hät?', 'Johnny Blaze', 'Johnny Storm', 'Matt Murdock', 'Marc Spector'],
-    ['Wie heisst de Erfinder vom Batman, wo zäme mit em Bill Finger gschaffet hät?', 'Bob Kane', 'Stan Lee', 'Joe Shuster', 'Will Eisner'],
-    ['Was bedütet s Zeiche uf de Bruscht vom Superman uf Kryptonisch?', 'Hoffnig', 'Chraft', 'Friede', 'Familie'],
+    ['Wie heisst Battle Cat, wenn er nur ein ängstlicher Tiger ist?', 'Cringer', 'Panthor', 'Kitty', 'Clawful'],
+    ['Wer ist der Waffenmeister von Eternia und Ziehvater von Teela?', 'Man-At-Arms', 'King Randor', 'Stratos', 'Ram Man'],
+    ['Welche Spielzeugfirma brachte 1982 die «Masters of the Universe»-Figuren heraus?', 'Mattel', 'Hasbro', 'Kenner', 'Lego'],
+    ['Wie heisst die Zauberin, die Skeletor dient und ihn gern verraten würde?', 'Evil-Lyn', 'Shadow Weaver', 'Catra', 'Teela'],
+    ['In welchem Heft tauchte Batman 1939 zum ersten Mal auf?', 'Detective Comics #27', 'Action Comics #1', 'Amazing Fantasy #15', 'Tales of Suspense #39'],
+    ['In welchem Heft tauchte Spider-Man 1962 zum ersten Mal auf?', 'Amazing Fantasy #15', 'Detective Comics #27', 'Fantastic Four #1', 'Strange Tales #110'],
+    ['In welchem Jahr erschien Superman zum ersten Mal?', '1938', '1929', '1945', '1952'],
+    ['Wer erfand Superman?', 'Jerry Siegel und Joe Shuster', 'Stan Lee und Jack Kirby', 'Bob Kane und Bill Finger', 'Alan Moore und Dave Gibbons'],
+    ['Wer erfand zusammen mit Steve Ditko Spider-Man?', 'Stan Lee', 'Jack Kirby', 'Bob Kane', 'Frank Miller'],
+    ['Wie lautet Wolverines richtiger Geburtsname?', 'James Howlett', 'Logan Summers', 'Victor Creed', 'Scott Howlett'],
+    ['Wie heisst Cyclops mit richtigem Namen?', 'Scott Summers', 'Hank McCoy', 'Bobby Drake', 'Warren Worthington'],
+    ['Wie heisst Supermans Vater auf Krypton?', 'Jor-El', 'Kal-El', 'Zor-El', 'Dru-Zod'],
+    ['Von welchem Himmelskörper stammt Thanos?', 'Titan', 'Xandar', 'Sakaar', 'Hala'],
+    ['Wie heisst Supermans Hund?', 'Krypto', 'Ace', 'Streaky', 'Comet'],
+    ['Wie heisst Flashs schneller Erzfeind im gelben Anzug?', 'Reverse-Flash', 'Captain Cold', 'Gorilla Grodd', 'Mirror Master'],
+    ['Welche Farbe hat Sinestros Ring?', 'Gelb', 'Grün', 'Rot', 'Violett'],
+    ['Welcher Robin wird später zu Nightwing?', 'Dick Grayson', 'Jason Todd', 'Tim Drake', 'Damian Wayne'],
+    ['Was war Harley Quinn früher?', 'Psychiaterin im Arkham Asylum', 'Polizistin in Gotham', 'Zirkusartistin', 'Reporterin'],
+    ['Wie heisst die Frau von Mister Fantastic?', 'Sue Storm', 'Jean Grey', 'Janet van Dyne', 'Pepper Potts'],
+    ['Welcher Ghost Rider hat seine Seele verkauft?', 'Johnny Blaze', 'Johnny Storm', 'Matt Murdock', 'Marc Spector'],
+    ['Wer erfand Batman zusammen mit Bill Finger?', 'Bob Kane', 'Stan Lee', 'Joe Shuster', 'Will Eisner'],
+    ['Was bedeutet das Zeichen auf Supermans Brust auf Kryptonisch?', 'Hoffnung', 'Kraft', 'Frieden', 'Familie'],
 ];
 const LEVELS = [
     { list: EASY, n: 3, mult: 1, label: '' },
-    { list: MEDIUM, n: 4, mult: 1.5, label: '💪 Schwirig' },
-    { list: NERD, n: 3, mult: 2, label: '🤓 Nerd-Frog' },
+    { list: MEDIUM, n: 4, mult: 1.5, label: '💪 Schwierig' },
+    { list: NERD, n: 3, mult: 2, label: '🤓 Nerd-Frage' },
 ];
 
 const game = {
@@ -139,7 +139,7 @@ function ask() {
     game.answers = shuffle(q.slice(1).map((text, k) => ({ text, ok: k === 0 })));
     game.left = TIME;
     game.locked = false;
-    $('qNum').textContent = `Frog ${game.i + 1} vo ${ROUND}` + (LEVELS[lvl].label ? ` · ${LEVELS[lvl].label}` : '');
+    $('qNum').textContent = `Frage ${game.i + 1} von ${ROUND}` + (LEVELS[lvl].label ? ` · ${LEVELS[lvl].label}` : '');
     $('card').dataset.lvl = lvl;
     $('question').textContent = q[0];
     const box = $('answers');
@@ -188,7 +188,7 @@ function answer(k) {
     } else {
         game.streak = 0;
         if (k >= 0) btns[k].classList.add('wrong');
-        flash(k < 0 ? 'Ziit abgloffe! ⏰' : 'Leider falsch!', 'bad');
+        flash(k < 0 ? 'Zeit abgelaufen! ⏰' : 'Leider falsch!', 'bad');
         Sound.note(220, 0, 0.3, 0.1, 'sawtooth', 150);
         vibrate(60);
     }
@@ -220,9 +220,9 @@ function finish() {
     const record = s > 0 && s > game.best;
     if (record) { game.best = s; store.set('superheldeQuiz.best', s); }
     updateHud();
-    $('overTitle').textContent = record ? 'Neue Rekord! 🎉' : game.right >= 8 ? 'Superheld! 🦸' : game.right >= 5 ? 'Guet gmacht! 💪' : 'Nomal probiere! 🎄';
-    $('overScore').textContent = `${fmt(s)} Pünkt`;
-    $('overText').textContent = `${game.right} vo ${ROUND} richtig · längschti Serie ${game.bestStreak}`;
+    $('overTitle').textContent = record ? 'Neuer Rekord! 🎉' : game.right >= 8 ? 'Superheld! 🦸' : game.right >= 5 ? 'Gut gemacht! 💪' : 'Nochmal versuchen! 🎄';
+    $('overScore').textContent = `${fmt(s)} Punkte`;
+    $('overText').textContent = `${game.right} von ${ROUND} richtig · längste Serie ${game.bestStreak}`;
     showOverlay($('overOverlay'));
     Kit.Scores.show($('overScores'), 'superhelde-quiz', s, game.right);
     if (game.right >= 8) Sound.jingle(); else if (game.right < 5) Sound.sad();

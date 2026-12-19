@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="gsw">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-    <meta name="description" content="D Auto-Million – 12 Auto-Froge bis zur Million">
+    <meta name="description" content="Die Auto-Million – 12 Auto-Fragen bis zur Million">
     <meta name="theme-color" content="#0a1230">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -13,13 +13,13 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
-    <title>🏎️ D Auto-Million</title>
+    <title>🏎️ Die Auto-Million</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../shared/games.css?v=4">
     <link rel="stylesheet" href="../shared/scores.css?v=1">
-    <link rel="stylesheet" href="../shared/quiz-ladder.css?v=1">
+    <link rel="stylesheet" href="../shared/quiz-ladder.css?v=2">
     <style>
         body { background: radial-gradient(ellipse at top, #4a2200 0%, #1a0d04 55%, #080402 100%); }
         :root { --q-card: repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 14px, transparent 14px 28px), linear-gradient(160deg, rgba(60,30,8,0.9), rgba(16,10,6,0.95)); --q-line: rgba(255,145,0,0.65); }
@@ -30,21 +30,21 @@
 <body>
     <div id="app">
         <header class="top">
-            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <a class="back" href="../../">⬅ Alle Spiele</a>
             <div class="title">Auto-Million 🏁</div>
             <span class="spacer"></span>
         </header>
         <div class="hud">
-            <div class="stat"><span class="label">Gwunne</span><span class="value" id="hudWon">0 Fr.</span></div>
-            <div class="stat"><span class="label">Gsicheret</span><span class="value" id="hudSafe">0 Fr.</span></div>
+            <div class="stat"><span class="label">Gewonnen</span><span class="value" id="hudWon">0 Fr.</span></div>
+            <div class="stat"><span class="label">Gesichert</span><span class="value" id="hudSafe">0 Fr.</span></div>
             <div class="stat"><span class="label">Rekord</span><span class="value" id="hudBest">0 Fr.</span></div>
-            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ein/aus">🔊</button></div>
         </div>
         <main class="stage" id="stage">
             <div class="flash" id="flash"></div>
             <div class="main">
                 <div class="card" id="card">
-                    <div class="qhead" id="qHead">Frog 1</div>
+                    <div class="qhead" id="qHead">Frage 1</div>
                     <div class="question" id="question"></div>
                     <div class="answers" id="answers"></div>
                 </div>
@@ -52,24 +52,24 @@
                 <div class="says" id="chlausSays" hidden></div>
                 <div class="jokers">
                     <button class="joker" id="jHalf">½ 50:50</button>
-                    <button class="joker" id="jPoll">🔧 Frog d Garage</button>
-                    <button class="joker" id="jChlaus">🧰 Frog de Mech</button>
+                    <button class="joker" id="jPoll">🔧 Frag die Garage</button>
+                    <button class="joker" id="jChlaus">🧰 Frag den Mech</button>
                 </div>
-                <button class="stop" id="stopBtn" disabled>🏳 Uufhöre</button>
+                <button class="stop" id="stopBtn" disabled>🏳 Aufhören</button>
             </div>
             <ol class="ladder" id="ladder"></ol>
             <section class="overlay show" id="titleOverlay">
-                <h2>D Auto-Million 🏎️</h2>
-                <p>12 Froge rund ums Auto – vo Marke-Logos und Verchehrsregle bis zu Motorbau, Formel 1 und Autogschicht. Vo 100 Franke bis zur Million!</p>
+                <h2>Die Auto-Million 🏎️</h2>
+                <p>12 Fragen rund ums Auto – von Marken-Logos und Verkehrsregeln bis zu Motorenbau, Formel 1 und Autogeschichte. Von 100 Franken bis zur Million!</p>
                 <div class="how">
-                    <span>🔒</span><span>Bi 1’000 und 10’000 Fr. isch s Gäld gsicheret</span>
-                    <span>🏳</span><span>Du chasch jederziit ufhöre und s Gwunnene mitnäh</span>
-                    <span>½</span><span>50:50 – zwei falschi Antworte verschwinded</span>
-                    <span>🔧</span><span>Frog d Garage – d Stammkunde stimmed ab</span>
-                    <span>🧰</span><span>Frog de Mech – er rotet, bi schwirige Froge unsicherer</span>
+                    <span>🔒</span><span>Bei 1’000 und 10’000 Fr. ist das Geld gesichert</span>
+                    <span>🏳</span><span>Du kannst jederzeit aufhören und den Gewinn mitnehmen</span>
+                    <span>½</span><span>50:50 – zwei falsche Antworten verschwinden</span>
+                    <span>🔧</span><span>Frag die Garage – die Stammkunden stimmen ab</span>
+                    <span>🧰</span><span>Frag den Mech – er rät, bei schweren Fragen unsicherer</span>
                 </div>
-                <button class="btn" id="playBtn">▶ Los gaht's!</button>
-                <p class="muted">Taste A–D oder 1–4</p>
+                <button class="btn" id="playBtn">▶ Los geht’s!</button>
+                <p class="muted">Tasten A–D oder 1–4</p>
             </section>
             <section class="overlay" id="overOverlay">
                 <h2 id="overTitle">Fertig!</h2>
@@ -77,15 +77,15 @@
                 <p id="overText"></p>
                 <div id="overScores"></div>
                 <div class="row">
-                    <button class="btn" id="againBtn">↻ Nomal</button>
-                    <a class="btn secondary" href="../../">Alli Spiele</a>
+                    <button class="btn" id="againBtn">↻ Nochmal</button>
+                    <a class="btn secondary" href="../../">Alle Spiele</a>
                 </div>
             </section>
         </main>
     </div>
-    <script src="../shared/kit.js?v=5"></script>
-    <script src="game.js?v=1"></script>
-    <script src="../shared/quiz-ladder.js?v=1"></script>
+    <script src="../shared/kit.js?v=6"></script>
+    <script src="game.js?v=3"></script>
+    <script src="../shared/quiz-ladder.js?v=2"></script>
     <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

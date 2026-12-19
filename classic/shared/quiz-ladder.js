@@ -1,7 +1,7 @@
-// Quiz-ladder engine shared by D Wiehnachts-Million and D IT-Million.
-// 12 questions from 100 to 1'000'000 Franke in four difficulty tiers; safety steps keep the money won and you can
+// Quiz-ladder engine shared by the million quizzes (Weihnachts-, Auto-, IT and AI Million).
+// 12 questions from 100 to 1'000'000 francs in four difficulty tiers; safety steps keep the money won and you can
 // stop any time. Jokers: 50:50, a poll (#jPoll) and a helper's guess (#jChlaus) that gets less reliable per tier.
-// Each game's game.js sets window.QUIZ = { game, bestKey, tiers, pollTitle, helper(tier, letter), helperIcon, winTitle, winText }
+// Each game's game.js sets window.QUIZ = { game, bestKey, lang ('de' | 'en'), tiers, pollTitle, helper(tier, letter), helperIcon, winTitle, winText }
 // before this file is loaded.
 'use strict';
 const QUIZ = window.QUIZ;
@@ -11,6 +11,23 @@ const LADDER = [100, 200, 500, 1000, 2000, 5000, 10000, 25000, 50000, 100000, 25
 const SAFE = new Set([3, 6]);              // indexes of 1'000 and 10'000
 const TIER_OF = i => (i < 3 ? 0 : i < 6 ? 1 : i < 9 ? 2 : 3);
 const RELIABLE = [0.95, 0.85, 0.7, 0.55];  // the helper and the poll get less sure on harder tiers
+
+// UI wording per language
+const TEXT = {
+    de: {
+        cur: 'Fr.', unit: 'Franken', q: (n, m) => `Frage ${n} · um ${m}`, stop: '🏳 Aufhören', stopWith: m => `🏳 Aufhören mit ${m}`,
+        right: m => `Richtig! ${m}`, secured: ' – gesichert! 🔒', wrong: 'Leider falsch!',
+        stopped: 'Klug aufgehört! 🏳', safe: 'Auf der Sicherheitsstufe gelandet', lost: 'Schade! ❄️',
+        reached: n => `Bis Frage ${n} gekommen`, record: ' · neuer persönlicher Rekord',
+    },
+    en: {
+        cur: 'CHF', unit: 'CHF', q: (n, m) => `Question ${n} · for ${m}`, stop: '🏳 Walk away', stopWith: m => `🏳 Walk away with ${m}`,
+        right: m => `Correct! ${m}`, secured: ' – secured! 🔒', wrong: 'Sorry, wrong!',
+        stopped: 'Smart move! 🏳', safe: 'Landed on the safety net', lost: 'Too bad! ❄️',
+        reached: n => `Made it to question ${n}`, record: ' · new personal best',
+    },
+};
+const T = TEXT[QUIZ.lang] || TEXT.de;
 
 
 
@@ -24,7 +41,7 @@ function shuffle(a) {
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
 }
-const money = n => `${fmt(n)} Fr.`;
+const money = n => (T.cur === 'CHF' ? `CHF ${fmt(n)}` : `${fmt(n)} Fr.`);
 const safeWin = () => { let w = 0; for (let i = 0; i < game.step; i++) if (SAFE.has(i)) w = LADDER[i]; return w; };
 
 function newGame() {
@@ -43,7 +60,7 @@ function ask() {
     game.answers = shuffle(q.slice(1).map((text, k) => ({ text, ok: k === 0 })));
     game.removed = new Set();
     game.locked = false;
-    $('qHead').textContent = `Frog ${game.step + 1} · um ${money(LADDER[game.step])}`;
+    $('qHead').textContent = T.q(game.step + 1, money(LADDER[game.step]));
     $('question').textContent = q[0];
     const box = $('answers');
     box.textContent = '';
@@ -57,7 +74,7 @@ function ask() {
     });
     $('poll').hidden = true;
     $('chlausSays').hidden = true;
-    $('stopBtn').textContent = game.step ? `🏳 Uufhöre mit ${money(LADDER[game.step - 1])}` : '🏳 Uufhöre';
+    $('stopBtn').textContent = game.step ? T.stopWith(money(LADDER[game.step - 1])) : T.stop;
     $('stopBtn').disabled = game.step === 0;
     $('card').classList.remove('pop'); void $('card').offsetWidth; $('card').classList.add('pop');
     updateJokers();
@@ -85,7 +102,7 @@ function reveal(k) {
         game.won = LADDER[game.step];
         Sound.chime([784, 988, 1175, 1568].slice(0, 2 + TIER_OF(game.step)));
         vibrate(20);
-        flash(`Richtig! ${money(game.won)}` + (SAFE.has(game.step) ? ' – gsicheret! 🔒' : ''), 'good');
+        flash(T.right(money(game.won)) + (SAFE.has(game.step) ? T.secured : ''), 'good');
         updateHud();
         if (game.step === LADDER.length - 1) { setTimeout(() => finish('million'), 1600); return; }
         game.step++;
@@ -96,7 +113,7 @@ function reveal(k) {
         Sound.sad();
         vibrate([40, 30, 80]);
         game.won = safeWin();
-        flash('Leider falsch!', 'bad');
+        flash(T.wrong, 'bad');
         setTimeout(() => finish('wrong'), 2000);
     }
 }
@@ -117,12 +134,12 @@ function finish(how) {
     const record = s > 0 && s > game.best;
     if (record) { game.best = s; store.set(QUIZ.bestKey, s); }
     updateHud();
-    $('overTitle').textContent = how === 'million' ? QUIZ.winTitle : how === 'stop' ? 'Klug ufghört! 🏳' : s ? 'Uf de Sicherheitsstufe glandet' : 'Schad! ❄️';
+    $('overTitle').textContent = how === 'million' ? QUIZ.winTitle : how === 'stop' ? T.stopped : s ? T.safe : T.lost;
     $('overScore').textContent = money(s);
     $('overText').textContent = how === 'million' ? QUIZ.winText
-        : `Bis Frog ${game.step + 1} cho` + (record ? ' · neue persönliche Rekord' : '');
+        : T.reached(game.step + 1) + (record ? T.record : '');
     showOverlay($('overOverlay'));
-    Kit.Scores.show($('overScores'), QUIZ.game, s, game.step + (how === 'million' ? 1 : 0), 'Franke');
+    Kit.Scores.show($('overScores'), QUIZ.game, s, game.step + (how === 'million' ? 1 : 0), T.unit);
     if (how === 'million') Sound.jingle();
 }
 
@@ -145,7 +162,7 @@ function jokerPoll() {
     const p = RELIABLE[TIER_OF(game.step)];
     const ok = game.answers.findIndex(a => a.ok);
     const live = game.answers.map((_, k) => k).filter(k => !game.removed.has(k));
-    // the right answer gets a share that shrinks on harder questions; sometimes the family is simply wrong
+    // the right answer gets a share that shrinks on harder questions; sometimes the crowd is simply wrong
     const votes = {};
     let favourite = Math.random() < p ? ok : live.filter(k => k !== ok)[Math.floor(Math.random() * (live.length - 1))];
     for (const k of live) votes[k] = Math.random() * 20 + 5;

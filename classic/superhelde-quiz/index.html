@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="gsw">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-    <meta name="description" content="Superhelde-Quiz – zäh Froge über Superhelde">
+    <meta name="description" content="Superhelden-Quiz – 10 Fragen über Superhelden, von leicht bis Nerd">
     <meta name="theme-color" content="#0a1230">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
-    <title>🦸 Superhelde-Quiz</title>
+    <title>🦸 Superhelden-Quiz</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
@@ -49,37 +49,37 @@
 <body>
     <div id="app">
         <header class="top">
-            <a class="back" href="../../">⬅ Alli Spiele</a>
-            <div class="title">Superhelde-Quiz</div>
+            <a class="back" href="../../">⬅ Alle Spiele</a>
+            <div class="title">Superhelden-Quiz</div>
             <span class="spacer"></span>
         </header>
         <div class="hud">
-            <div class="stat"><span class="label">Pünkt</span><span class="value" id="hudScore">0</span></div>
+            <div class="stat"><span class="label">Punkte</span><span class="value" id="hudScore">0</span></div>
             <div class="stat"><span class="label">Richtig</span><span class="value" id="hudRight">0/10</span></div>
             <div class="stat"><span class="label">Serie</span><span class="value" id="hudStreak">0</span></div>
             <div class="stat"><span class="label">Rekord</span><span class="value" id="hudBest">0</span></div>
-            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ein/aus">🔊</button></div>
         </div>
         <main class="stage" id="stage">
             <div class="flash" id="flash"></div>
             <div class="card" id="card">
-                <div class="qhead"><span id="qNum">Frog 1 vo 10</span><span class="t">⏱ <span id="timeLeft">15</span></span></div>
+                <div class="qhead"><span id="qNum">Frage 1 von 10</span><span class="t">⏱ <span id="timeLeft">15</span></span></div>
                 <div class="track"><div class="bar" id="bar"></div></div>
                 <div class="question" id="question"></div>
                 <div class="answers" id="answers"></div>
             </div>
             <div class="tools"><button class="joker" id="jokerBtn">½ 50:50-Joker</button></div>
             <section class="overlay show" id="titleOverlay">
-                <h2>Superhelde-Quiz 🦸</h2>
-                <p>Au Superhelde fiired Wiehnachte! Wie guet kennsch di dich us mit Umhäng, Masken und Superchräft?</p>
+                <h2>Superhelden-Quiz 🦸</h2>
+                <p>Auch Superhelden feiern Weihnachten! Wie gut kennst du dich aus mit Umhängen, Masken und Superkräften?</p>
                 <div class="how">
-                    <span>❓</span><span>10 Froge, je 4 Antworte</span>
-                    <span>⏱</span><span>15 Sekunde pro Frog – je schnäller, desto meh Pünkt</span>
-                    <span>🔥</span><span>Ab 3 richtige hindereinand git's Serie-Bonus</span>
-                    <span>½</span><span>Eimal pro Rundi: 50:50-Joker</span>
+                    <span>❓</span><span>10 Fragen, je 4 Antworten</span>
+                    <span>⏱</span><span>15 Sekunden pro Frage – je schneller, desto mehr Punkte</span>
+                    <span>🔥</span><span>Ab 3 richtigen Antworten in Folge gibt es einen Serien-Bonus</span>
+                    <span>½</span><span>Einmal pro Runde: 50:50-Joker</span>
                 </div>
-                <button class="btn" id="playBtn">▶ Los gaht's!</button>
-                <p class="muted">Taste A–D oder 1–4 · J = Joker</p>
+                <button class="btn" id="playBtn">▶ Los geht’s!</button>
+                <p class="muted">Tasten A–D oder 1–4 · J = Joker</p>
             </section>
             <section class="overlay" id="overOverlay">
                 <h2 id="overTitle">Fertig!</h2>
@@ -87,14 +87,14 @@
                 <p id="overText"></p>
                 <div id="overScores"></div>
                 <div class="row">
-                    <button class="btn" id="againBtn">↻ Nomal</button>
-                    <a class="btn secondary" href="../../">Alli Spiele</a>
+                    <button class="btn" id="againBtn">↻ Nochmal</button>
+                    <a class="btn secondary" href="../../">Alle Spiele</a>
                 </div>
             </section>
         </main>
     </div>
-    <script src="../shared/kit.js?v=5"></script>
-    <script src="game.js?v=2"></script>
+    <script src="../shared/kit.js?v=6"></script>
+    <script src="game.js?v=3"></script>
     <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

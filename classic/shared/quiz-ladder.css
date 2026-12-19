@@ -1,4 +1,4 @@
-/* Quiz-ladder layout shared by D Wiehnachts-Million and D IT-Million; themes set --q-card, --q-line and the body background */
+/* Quiz-ladder layout shared by the million quizzes; themes set --q-card, --q-line and the body background */
 :root { --q-card: linear-gradient(160deg, rgba(120,20,20,0.85), rgba(40,8,8,0.92)); --q-line: rgba(255,213,79,0.55); }
 .stage { flex-direction: row; align-items: stretch; justify-content: center; gap: 12px; padding: 0 4px; touch-action: manipulation; }
 .main { flex: 1 1 auto; max-width: 520px; display: flex; flex-direction: column; justify-content: safe center; gap: 8px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 0 6px; }
