@@ -9,12 +9,12 @@ const GAMES = [
     'chlaetter-chindli', 'grittibaenz-huepfer', 'iispalast', 'guetzli-memory', 'schlittelbahn',
     'chugle-match', 'schneeballwurf', 'schneeballschlacht', 'schlittespur', 'guetzli-rally',
     'schneeball-pingpong', 'guetzli-tictactoe', 'chlaus-chlapf', 'wiehnachts-muehli', 'gimpeli-jagd',
-    'wiehnachts-woertli', 'bob-rennen', 'wiehnachts-solitaer', 'paeckli-pack', 'staerne-schlitte', 'galaxie-post', 'superhelde-quiz', 'wiehnachts-million',
+    'wiehnachts-woertli', 'bob-rennen', 'wiehnachts-solitaer', 'paeckli-pack', 'staerne-schlitte', 'galaxie-post', 'superhelde-quiz', 'wiehnachts-million', 'it-million',
 ];
 const PRECACHE = [
     '/', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png',
     '/guetzli-jagd/', '/guetzli-jagd/game.js',
-    '/classic/shared/kit.js', '/classic/shared/online.js', '/classic/shared/games.css', '/classic/shared/scores.css',
+    '/classic/shared/kit.js', '/classic/shared/online.js', '/classic/shared/games.css', '/classic/shared/scores.css', '/classic/shared/quiz-ladder.js', '/classic/shared/quiz-ladder.css',
     ...GAMES.flatMap(g => [`/classic/${g}/`, `/classic/${g}/game.js`]),
 ];
 

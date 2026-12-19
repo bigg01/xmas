@@ -61,6 +61,7 @@ var knownGames = map[string]bool{
 	"galaxie-post":        true,
 	"superhelde-quiz":     true,
 	"wiehnachts-million":  true,
+	"it-million":          true,
 }
 
 var (
