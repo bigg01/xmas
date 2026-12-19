@@ -62,6 +62,7 @@ var knownGames = map[string]bool{
 	"superhelde-quiz":     true,
 	"wiehnachts-million":  true,
 	"it-million":          true,
+	"ki-million":          true,
 }
 
 var (
