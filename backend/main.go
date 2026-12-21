@@ -78,6 +78,8 @@ var knownGames = map[string]bool{
 	"tier-raetsel":         true,
 	"sudoku":               true,
 	"wichtel-suechi":       true,
+	"wiehnachts-puzzle":    true,
+	"raetsel-chischte":     true,
 	"business-english":     true,
 }
 

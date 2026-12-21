@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Wiehnachts-Puzzle: richtigi Puzzleteili mit Nase und Löcher, vo 12 bis 96 Teili – oder mit dim eigete Foti">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🧩 Wiehnachts-Puzzle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage { flex-direction: column; align-items: stretch; gap: 6px; padding-bottom: 6px; }
+        .view { position: relative; flex: 1; min-height: 260px; border-radius: 12px; overflow: hidden; background: radial-gradient(ellipse at center, #3e2723 0%, #241512 100%); border: 2px solid rgba(255,255,255,0.12); }
+        #table { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+        #peekImg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 92%; max-height: 92%; border-radius: 8px; box-shadow: 0 0 0 4px var(--gold), 0 10px 40px #000; pointer-events: none; }
+        .tools { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+        .tool { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06); color: #fff; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+        .tool.on { border-color: var(--gold); background: rgba(255,213,79,0.2); }
+        #pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(420px, 94%); }
+        .pic { padding: 0; border-radius: 10px; border: 3px solid rgba(255,255,255,0.2); background: #263238; color: #fff; font: inherit; cursor: pointer; overflow: hidden; aspect-ratio: 3 / 2; }
+        .pic canvas { width: 100%; height: 100%; display: block; }
+        .pic.on { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255,213,79,0.4); }
+        .pic.upload { font-size: 24px; line-height: 1.1; }
+        .pic.upload small { font-size: 12px; }
+        .sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: min(420px, 94%); }
+        .sizes .btn { padding: 10px 4px; font-size: 15px; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiel</a>
+            <div class="title">Wiehnachts-Puzzle</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Teili</span><span class="value" id="hudPieces">–</span></div>
+            <div class="stat"><span class="label">Zyt</span><span class="value" id="hudTime">0:00</span></div>
+            <div class="stat"><span class="label">Bild</span><span class="value" id="hudPic" style="font-size:13px">–</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="view"><canvas id="table"></canvas><img id="peekImg" hidden alt=""></div>
+            <div class="tools">
+                <button class="tool" id="peekBtn">👁 Bild aaluege (hebe)</button>
+                <button class="tool" id="ghostBtn">🌫 Vorlag</button>
+                <button class="tool" id="sortBtn">🗂 Ufrume</button>
+                <button class="tool" id="menuBtn">☰ Neus Puzzle</button>
+            </div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Wiehnachts-Puzzle 🧩</h2>
+                <p>Wähl es Bild und d Gröössi. Zieh d Teili an ihre Platz – was zämepasst, schnappt ii und bliibt zäme.</p>
+                <div id="pics"></div>
+                <input type="file" id="file" accept="image/*" hidden>
+                <div class="sizes">
+                    <button class="btn secondary" data-size="0">12</button>
+                    <button class="btn secondary" data-size="1">24</button>
+                    <button class="btn secondary" data-size="2">48</button>
+                    <button class="btn secondary" data-size="3">96</button>
+                </div>
+                <p class="muted">Pünkt: je meh Teili und je schneller, desto meh. Ohni Vorlag gits +30 %. Dis Foti bliibt uf dim Grät.</p>
+                <p class="muted" id="record"></p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Fertig!</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Neus Puzzle</button>
+                    <a class="btn secondary" href="../../">Alli Spiel</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=7"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>

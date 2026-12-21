@@ -79,6 +79,11 @@
         .season .lbl { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #90a4ae; }
         @media (max-width: 520px) { .season { grid-template-columns: repeat(2, 1fr); } }
         .season .num.small { font-size: clamp(22px, 6.5vw, 32px); }
+        .online { display: flex; justify-content: center; align-items: center; gap: 8px; margin: -4px auto 10px; font-size: 14px; color: #cfd8dc; }
+        .online .dot { width: 10px; height: 10px; border-radius: 50%; background: #00e676; box-shadow: 0 0 0 0 rgba(0,230,118,0.6); animation: live 2s infinite; }
+        .online b { color: #69f0ae; }
+        @keyframes live { 70% { box-shadow: 0 0 0 8px rgba(0,230,118,0); } 100% { box-shadow: 0 0 0 0 rgba(0,230,118,0); } }
+        .tag.live { background: rgba(0,230,118,0.18); color: #69f0ae; }
         .season .line { grid-column: 1 / -1; text-align: center; color: #e0e0e0; font-size: 15px; }
         .wreath { display: flex; justify-content: center; align-items: flex-end; gap: 7px; height: 44px; padding-bottom: 6px; position: relative; }
         .wreath::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 92px; height: 12px; margin-left: -46px; border-radius: 50%;
@@ -150,11 +155,22 @@
             <div class="box"><span class="num" id="records">–</span><span class="lbl">Rekord iitreit</span></div>
             <div class="line" id="seasonLine"></div>
         </section>
+        <div class="online" id="online" hidden><span class="dot"></span><span id="onlineText"></span></div>
         <nav class="filters" id="filters" aria-label="Kategorie"></nav>
         <div class="grid" id="grid">
             <a class="tile" href="guetzli-jagd/" data-game="guetzli-jagd" data-cat="action">
                 <div class="head"><div class="icon">👼</div><div><h2>Guetzli-Jagd</h2><p>Iss alli Guetzli im Labyrinth – mit emne Zimtstern jagsch du d Schneemanne.</p></div></div>
                 <div class="tags"><span class="tag">Labyrinth</span><span class="tag">Klassiker</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/wiehnachts-puzzle/" data-game="wiehnachts-puzzle" data-cat="knobel chind">
+                <div class="head"><div class="icon">🧩</div><div><h2>Wiehnachts-Puzzle</h2><p>Richtigi Puzzleteili mit Nase und Löcher, vo 12 bis 96 Stück – Winterdorf, Stube, Märt, Bachstube oder dis eigete Foti.</p></div></div>
+                <div class="tags"><span class="tag new">Neu</span><span class="tag">Puzzle</span><span class="tag">Eigets Foti</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/raetsel-chischte/" data-game="raetsel-chischte" data-cat="quiz chind">
+                <div class="head"><div class="icon">🗝️</div><div><h2>Rätsel-Chischte</h2><p>Dänk-Rätsel, gmeini Fangfroge, Wortspiel und Wiehnachts-Rätsel – mit Uflösig nach jedem Rätsel.</p></div></div>
+                <div class="tags"><span class="tag new">Neu</span><span class="tag">Rätsel</span><span class="tag">Fangfroge</span></div>
                 <ol class="top3"></ol>
             </a>
             <a class="tile" href="classic/wichtel-suechi/" data-game="wichtel-suechi" data-cat="knobel chind">
@@ -504,6 +520,35 @@
             addEventListener('appinstalled', () => { btn.hidden = true; });
             const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             if (ios) document.getElementById('iosHint').hidden = false;
+        })();
+
+        // Who is online: this tab checks in as "hub" every 30 s, the answer has the counts per game
+        (() => {
+            let id;
+            try { id = sessionStorage.getItem('presence.id'); } catch { /* private mode */ }
+            if (!id) { id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); try { sessionStorage.setItem('presence.id', id); } catch { /* ignore */ } }
+            const url = `api/presence?id=${id}&game=hub`;
+            const show = d => {
+                const box = document.getElementById('online');
+                box.hidden = false;
+                const playing = d.total - (d.games.hub || 0);
+                document.getElementById('onlineText').innerHTML = `<b>${d.total}</b> online` + (playing ? ` · <b>${playing}</b> spiele grad` : '') + (d.total === 1 ? ' – nur du 😊' : '');
+                for (const t of document.querySelectorAll('.tile')) {
+                    let tag = t.querySelector('.tag.live');
+                    const n = d.games[t.dataset.game] || 0;
+                    if (!n) { if (tag) tag.remove(); continue; }
+                    if (!tag) { tag = document.createElement('span'); tag.className = 'tag live'; t.querySelector('.tags').prepend(tag); }
+                    tag.textContent = `🟢 ${n} spielt grad`;
+                }
+            };
+            const ping = () => {
+                if (document.hidden) return;
+                fetch(url, { method: 'POST' }).then(r => (r.ok ? r.json() : null)).then(d => d && show(d)).catch(() => {});
+            };
+            ping();
+            setInterval(ping, 30000);
+            document.addEventListener('visibilitychange', () => { if (document.hidden) { try { navigator.sendBeacon(url + '&leave=1'); } catch { /* ignore */ } } else ping(); });
+            addEventListener('pagehide', () => { try { navigator.sendBeacon(url + '&leave=1'); } catch { /* ignore */ } });
         })();
 
         // Top 3 of every game from the shared leaderboard backend
