@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Die Luchswiese-Million – 12 Fragen zum Schulhaus Luchswiesen in Schwamendingen">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🐾 Die Luchswiese-Million</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <link rel="stylesheet" href="../shared/quiz-ladder.css?v=2">
+    <style>
+        body { background: radial-gradient(ellipse at top, #1e4d2b 0%, #0c2414 55%, #040c07 100%); }
+        :root { --q-card: repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 14px, transparent 14px 28px), linear-gradient(160deg, rgba(20,60,32,0.9), rgba(6,16,10,0.95)); --q-line: rgba(255,183,77,0.7); }
+                .qhead { color: #ffb74d; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alle Spiele</a>
+            <div class="title">Luchswiese-Million 🐾</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Gewonnen</span><span class="value" id="hudWon">0 Fr.</span></div>
+            <div class="stat"><span class="label">Gesichert</span><span class="value" id="hudSafe">0 Fr.</span></div>
+            <div class="stat"><span class="label">Rekord</span><span class="value" id="hudBest">0 Fr.</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ein/aus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="flash" id="flash"></div>
+            <div class="main">
+                <div class="card" id="card">
+                    <div class="qhead" id="qHead">Frage 1</div>
+                    <div class="question" id="question"></div>
+                    <div class="answers" id="answers"></div>
+                </div>
+                <div class="poll" id="poll" hidden></div>
+                <div class="says" id="chlausSays" hidden></div>
+                <div class="jokers">
+                    <button class="joker" id="jHalf">½ 50:50</button>
+                    <button class="joker" id="jPoll">🛝 Frag den Pausenplatz</button>
+                    <button class="joker" id="jChlaus">🔑 Frag den Hauswart</button>
+                </div>
+                <button class="stop" id="stopBtn" disabled>🏳 Aufhören</button>
+            </div>
+            <ol class="ladder" id="ladder"></ol>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Die Luchswiese-Million 🐾</h2>
+                <p>12 Fragen zum Schulhaus Luchswiesen in Schwamendingen – zu seiner Geschichte seit 1957, zum grossen Umbau bis 2028, zum Quartier und zum Luchs. Von 100 Franken bis zur Million!</p>
+                <div class="how">
+                    <span>🔒</span><span>Bei 1’000 und 10’000 Fr. ist das Geld gesichert</span>
+                    <span>🏳</span><span>Du kannst jederzeit aufhören und den Gewinn mitnehmen</span>
+                    <span>½</span><span>50:50 – zwei falsche Antworten verschwinden</span>
+                    <span>🛝</span><span>Frag den Pausenplatz – alle Kinder stimmen ab</span>
+                    <span>🔑</span><span>Frag den Hauswart – er rät, bei schweren Fragen unsicherer</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Los geht’s!</button>
+                <p class="muted">Tasten A–D oder 1–4</p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Fertig!</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nochmal</button>
+                    <a class="btn secondary" href="../../">Alle Spiele</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=6"></script>
+    <script src="game.js?v=1"></script>
+    <script src="../shared/quiz-ladder.js?v=2"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>
