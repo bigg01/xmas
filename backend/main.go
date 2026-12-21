@@ -74,6 +74,7 @@ var knownGames = map[string]bool{
 	"physik-million":       true,
 	"formel1-million":      true,
 	"zueri-million":        true,
+	"marken-million":       true,
 	"business-english":     true,
 }
 
