@@ -9,7 +9,7 @@ const GAMES = [
     'chlaetter-chindli', 'grittibaenz-huepfer', 'iispalast', 'guetzli-memory', 'schlittelbahn',
     'chugle-match', 'schneeballwurf', 'schneeballschlacht', 'schlittespur', 'guetzli-rally',
     'schneeball-pingpong', 'guetzli-tictactoe', 'chlaus-chlapf', 'wiehnachts-muehli', 'gimpeli-jagd',
-    'wiehnachts-woertli', 'bob-rennen', 'wiehnachts-solitaer', 'paeckli-pack', 'staerne-schlitte', 'galaxie-post', 'superhelde-quiz', 'wiehnachts-million', 'it-million', 'ki-million', 'auto-million', 'business-english',
+    'wiehnachts-woertli', 'bob-rennen', 'wiehnachts-solitaer', 'paeckli-pack', 'staerne-schlitte', 'galaxie-post', 'superhelde-quiz', 'wiehnachts-million', 'it-million', 'ki-million', 'auto-million', 'business-english', 'film-million',
 ];
 const PRECACHE = [
     '/', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png',
