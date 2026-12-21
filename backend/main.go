@@ -67,6 +67,7 @@ var knownGames = map[string]bool{
 	"film-million":         true,
 	"wiehnachts-suechbild": true,
 	"luchswiese-million":   true,
+	"wichtel-waeg":         true,
 	"business-english":     true,
 }
 

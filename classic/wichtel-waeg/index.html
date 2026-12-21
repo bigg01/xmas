@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Wichtel-Wäg – füehr d Wichtel is Hüsli">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🧝 Wichtel-Wäg</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage { max-width: 1100px; }
+        .top, .hud, .skills { max-width: 1100px; }
+        .stage canvas { image-rendering: pixelated; cursor: crosshair; touch-action: none; }
+        .skills { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+        .skill {
+            font: inherit; color: var(--snow); cursor: pointer; touch-action: manipulation;
+            display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: center; column-gap: 6px;
+            padding: 5px 10px; border-radius: 12px; background: var(--panel); border: 2px solid rgba(255,255,255,0.18); min-width: 92px;
+        }
+        .skill .ic { grid-row: 1 / 3; font-size: 22px; }
+        .skill .nm { font-size: 11px; color: #b0bec5; text-align: left; }
+        .skill .ct { font-size: 17px; font-weight: 700; color: var(--gold); text-align: left; }
+        .skill.on { border-color: var(--gold); box-shadow: 0 0 12px rgba(255,213,79,0.5); background: rgba(255,213,79,0.15); }
+        .skill.empty { opacity: 0.4; }
+        .icon-btn.on { border-color: var(--gold); background: rgba(255,213,79,0.25); }
+        #hudSaved.ok { color: #69f0ae; }
+        .levels { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 360px; }
+        .levels .btn { min-width: 40px; }
+        @media (max-width: 560px) { .skill { min-width: 0; padding: 4px 7px; } .skill .nm { display: none; } }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">Wichtel-Wäg</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Level</span><span class="value" id="hudLevel">1</span></div>
+            <div class="stat"><span class="label">Unterwägs</span><span class="value" id="hudOut">0</span></div>
+            <div class="stat"><span class="label">Grettet</span><span class="value" id="hudSaved">0</span></div>
+            <div class="stat"><span class="label">Zit</span><span class="value" id="hudTime">0:00</span></div>
+            <div class="stat"><span class="label">Härzli</span><span class="value" id="hudHearts">❤️❤️❤️</span></div>
+            <div class="buttons">
+                <button class="icon-btn" id="pauseBtn" aria-label="Pause (P)" title="Pause (P)">⏸</button>
+                <button class="icon-btn" id="fastBtn" aria-label="Schnäll (F)" title="Schnäll (F)">⏩</button>
+                <button class="icon-btn" id="restartBtn" aria-label="Level neu starte" title="Level neu starte">🔄</button>
+                <button class="icon-btn" id="endBtn" aria-label="Level beände" title="Level beände">🏁</button>
+                <button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button>
+            </div>
+        </div>
+        <main class="stage" id="stage">
+            <canvas id="game" aria-label="Spielfeld"></canvas>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Wichtel-Wäg 🧝</h2>
+                <p>Us em Gschänkli purzled d Wichtel und laufed eifach gradus – über jede Rand und i jedi Wand. Gib ene Ufgabe, dass gnueg Wichtel is Hüsli chömed!</p>
+                <div class="how" style="display:grid;grid-template-columns:auto 1fr;gap:4px 10px;text-align:left;max-width:400px;font-size:14px;color:#cfd8dc">
+                    <span>✋</span><span>Stopper – schickt alli andere zrugg</span>
+                    <span>🧱</span><span>Brüggebauer – leit e Lebchueche-Stäge</span>
+                    <span>⛏️</span><span>Gräber – grabt grad abe</span>
+                    <span>🪓</span><span>Schufler – macht en Tunnel zur Siite</span>
+                    <span>🧗</span><span>Chlätterer – chlätteret a Wänd ufe</span>
+                    <span>☂️</span><span>Schirmli – schwebt sanft abe</span>
+                </div>
+                <p class="muted">Ufgab wähle (Taste 1–6), denn uf en Wichtel tippe. 3 Härzli für 10 Level.</p>
+                <button class="btn" id="playBtn">▶ Los gaht’s!</button>
+                <div class="levels" id="levelSel"></div>
+                <p class="muted">Freigschalteti Level üebe (ohni Bestenliste)</p>
+                <p class="muted" id="record"></p>
+            </section>
+            <section class="overlay" id="levelOverlay">
+                <h2 id="lvlTitle">Level 1</h2>
+                <p id="lvlText"></p>
+                <p class="muted" id="lvlGoal"></p>
+                <button class="btn" id="goBtn">▶ Start</button>
+            </section>
+            <section class="overlay" id="resultOverlay">
+                <h2 id="resTitle">Gschafft!</h2>
+                <p id="resText"></p>
+                <div class="row">
+                    <button class="btn" id="resNext">Nächschts Level ➜</button>
+                    <button class="btn" id="resRetry">↻ Nomal</button>
+                    <button class="btn secondary" id="resMenu">Menü</button>
+                </div>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Fertig!</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <a class="btn secondary" href="../../">Alli Spiele</a>
+                </div>
+            </section>
+        </main>
+        <div class="skills" id="skills"></div>
+    </div>
+    <script src="../shared/kit.js?v=6"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>
