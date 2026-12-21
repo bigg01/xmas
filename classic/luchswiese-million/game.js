@@ -1,7 +1,7 @@
 // Die Luchswiese-Million – questions about the Luchswiesen school in Zürich-Schwamendingen for the shared
 // quiz-ladder engine (../shared/quiz-ladder.js). Facts: Stadt Zürich (press release June 2022, project page),
 // Wikipedia «Schulkreis Schwamendingen», gebrueder-duerst.ch, Baublatt, and the school's own pages on stadt-zuerich.ch/schulen/de/luchswiesen
-// (Kontakt, Fachlehrpersonen, Betreuung, Schulsozialarbeit, Porträt, Agenda 2026/27). Staff only by name and role; update when the team changes.
+// (Kontakt, Fachlehrpersonen, Betreuung, Schulsozialarbeit, Porträt, Agenda 2026/27). No questions about named persons; update the agenda dates each school year.
 'use strict';
 
 // [question, right answer, ...wrong answers] by tier (easy → nerd)
@@ -19,9 +19,10 @@ const LUCHS_TIERS = [[
     ['Was wird am Zürcher Sechseläuten verbrannt?', 'Der Böögg', 'Der Samichlaus', 'Ein Tannenbaum', 'Eine Strohpuppe namens Ueli'],
     ['Wie viele Kinder besuchen die Schule Luchswiesen ungefähr?', 'Über 400', 'Rund 100', 'Rund 200', 'Über 1000'],
     ['Welches Fest feiert die Schule Luchswiesen jedes Jahr im Juni?', 'Das Sommerfest', 'Das Winterfest', 'Die Fasnacht', 'Das Oktoberfest'],
-    ['Welche Aufgabe hat Pavel Lüthi an der Schule Luchswiesen?', 'Schulleitung', 'Hauswart', 'Musiklehrer', 'Schulsozialarbeit'],
-    ['Wer leitet an der Schule Luchswiesen den Hausdienst und die Technik?', 'Fadil Mohamed', 'Pavel Lüthi', 'Alper Urkay', 'Fabian Alfeld'],
     ['Wann war der letzte Schultag vor den Weihnachtsferien 2026?', 'Am 18. Dezember, Schluss um 12 Uhr', 'Am 24. Dezember', 'Am 21. Dezember um 16 Uhr', 'Am 11. Dezember'],
+    ['Wie viele Stadtkreise hat die Stadt Zürich?', '12', '7', '10', '16'],
+    ['Wie viele Wochen dauern die Weihnachtsferien 2026/27?', '2 Wochen', '1 Woche', '3 Wochen', '4 Wochen'],
+    ['Wie viele Kindergartenjahre und Primarschuljahre sind es an der Luchswiesen zusammen?', '8', '6', '9', '10'],
 ], [
     ['In welchem Jahr wurde das Schulhaus Luchswiesen fertig gebaut?', '1957', '1934', '1972', '1989'],
     ['Welche Autobahn wurde in Schwamendingen mit einer Einhausung überdeckt?', 'Die A1', 'Die A3', 'Die A4', 'Die A13'],
@@ -34,16 +35,16 @@ const LUCHS_TIERS = [[
     ['Wie viele Schulkreise hat die Stadt Zürich?', '7', '5', '9', '12'],
     ['Welcher S-Bahnhof liegt am Rand von Schwamendingen?', 'Stettbach', 'Hardbrücke', 'Enge', 'Stadelhofen'],
     ['Was wird beim Projekt «Lynx» durch das neue Hauptgebäude ersetzt?', 'Die alte Turnhalle', 'Ein Klassentrakt', 'Der Pausenplatz', 'Der Spezialtrakt'],
-    ['Wer bildet zusammen mit Pavel Lüthi die Schulleitung?', 'Simone Morado', 'Esti Schönenberger', 'Anja Simeon', 'Tamara Rosina'],
-    ['Welche Aufgabe hat Esti Schönenberger?', 'Leitung Betreuung', 'Schulleitung', 'Hausdienst und Technik', 'Musikalische Grundausbildung'],
-    ['Wer unterrichtet an der Luchswiesen Musikalische Grundausbildung?', 'Anja Simeon', 'Tamara Rosina', 'Lorena Valentini', 'Simone Morado'],
-    ['Welches Fach unterrichten Tamara Rosina und Lorena Valentini?', 'Textiles und Technisches Gestalten', 'Musikalische Grundausbildung', 'Sport', 'Französisch'],
     ['Wie heisst das Gremium, in dem Eltern an der Schule mitwirken?', 'Elternforum', 'Elternrat', 'Familienklub', 'Schulparlament'],
     ['Welcher Zürcher Festtag im September steht auch im Kalender der Luchswiesen?', 'Knabenschiessen', 'Sechseläuten', 'Street Parade', 'Züri Fäscht'],
     ['Was findet am 24. Juni 2027 zusammen mit dem Sommerfest statt?', 'Ein Flohmarkt', 'Ein Skirennen', 'Ein Räbeliechtliumzug', 'Ein Schwimmwettkampf'],
     ['Wann ist nach den Weihnachtsferien 2026/27 wieder Schule?', 'Am Montag, 4. Januar 2027', 'Am Samstag, 2. Januar 2027', 'Am Donnerstag, 7. Januar 2027', 'Am Montag, 11. Januar 2027'],
+    ['Wie viele Personen arbeiten an der Schule Luchswiesen ungefähr in der Betreuung?', 'Rund 40', 'Rund 10', 'Rund 100', 'Genau 4'],
+    ['Wie viele Personen arbeiten ungefähr im Hausdienst der Schule?', 'Etwa 15', 'Nur eine', 'Etwa 50', 'Etwa 5'],
+    ['Wie viele Wochen dauern die Sommerferien 2026?', '5 Wochen', '3 Wochen', '6 Wochen', '8 Wochen'],
+    ['Wie alt wird das Schulhaus Luchswiesen im Jahr 2027?', '70 Jahre', '50 Jahre', '57 Jahre', '100 Jahre'],
+    ['Wie viele Klassentrakte von 1957 bleiben beim Umbau stehen?', '2', '0', '1', '4'],
 ], [
-    ['Welcher Architekt hat das Schulhaus Luchswiesen von 1957 entworfen?', 'Max P. Kollbrunner', 'Le Corbusier', 'Karl Moser', 'Max Bill'],
     ['In welchem Jahr kam zur Schulanlage ein eingeschossiger Pavillon dazu?', '1962', '1957', '1975', '1999'],
     ['Was für ein Pavillon wurde 1999 aufgestellt?', 'Ein «Züri-Modular»-Pavillon', 'Ein Holzchalet', 'Eine Glaspyramide', 'Ein Turm aus Containern'],
     ['Wie viele neue Klassenzimmer bringt der Erweiterungsbau?', '15', '5', '10', '25'],
@@ -54,13 +55,15 @@ const LUCHS_TIERS = [[
     ['Welche Teile der alten Schulanlage bleiben beim Projekt «Lynx» stehen?', 'Die zwei Klassentrakte und der Spezialtrakt', 'Nur die Turnhalle', 'Gar nichts', 'Nur der Pavillon von 1999'],
     ['In welchem Jahr gewann das Projekt «Lynx» den Architekturwettbewerb?', '2022', '2018', '2024', '2010'],
     ['Wie viele Klassenzimmer hat der «Züri-Modular»-Pavillon von 1999?', '4', '2', '8', '12'],
-    ['Wer arbeitet an der Luchswiesen in der Schulsozialarbeit?', 'Elke Gerber und Veronica Gmür', 'Simone Morado und Pavel Lüthi', 'Tamara Rosina und Lorena Valentini', 'Esti Schönenberger und Alper Urkay'],
     ['Wo hat die Schulsozialarbeit ihr Büro?', 'Im Trakt A, bei der Schulinsel', 'In der Turnhalle', 'Im Pavillon von 1999', 'Im Keller beim Hauswart'],
-    ['Welche Aufgabe hat Stephanie Benz?', 'Schulleitung 2 und Schulleitungsassistenz', 'Leitung Betreuung', 'Hausdienst und Technik', 'Textiles Gestalten'],
     ['An welchen Orten gibt es ausser der Luchswiesen noch Betreuung der Schule?', 'Roswiesen, Glattwiesen und Kronwiesen', 'Altwiesen, Neuwiesen und Hochwiesen', 'Stettbach, Hirzenbach und Saatlen', 'Oerlikon, Seebach und Affoltern'],
     ['Wie heissen die Standorte der Kindergärten der Schule Luchswiesen?', 'Altwiesen und Roswiesen', 'Glattwiesen und Kronwiesen', 'Hirzenbach und Saatlen', 'Stettbach und Dübendorf'],
     ['Wie viele Lehrpersonen unterrichten an der Schule Luchswiesen ungefähr?', 'Fast 60', 'Rund 20', 'Genau 15', 'Über 150'],
     ['Ab welcher Klasse machen die Kinder am Zukunftstag mit?', 'Ab der 5. Klasse', 'Ab der 1. Klasse', 'Ab der 3. Klasse', 'Nur der Kindergarten'],
+    ['Wie viele Q-Tage stehen im Schuljahr 2026/27 in der Agenda?', '3', '1', '5', '10'],
+    ['Wie viele Projekttage mit Ausflug gibt es im Schuljahr 2026/27?', '2', '1', '4', '6'],
+    ['Wie viele Turnhallen-Einheiten hat die neue Dreifachsporthalle?', '3', '2', '4', '6'],
+    ['Wie viele Kindergärten gehören laut Porträt zur Schule Luchswiesen?', '7', '2', '4', '12'],
 ], [
     ['Auf welchem Bebauungsplan für Schwamendingen ist die Schulanlage schon eingezeichnet?', 'Auf dem von 1948', 'Auf dem von 1934', 'Auf dem von 1957', 'Auf dem von 1925'],
     ['Wie heisst das Siegerprojekt für die benachbarte Wohnsiedlung Luchswiese?', 'Pergola', 'Lynx', 'Glattblick', 'Wiesenhof'],
@@ -78,6 +81,10 @@ const LUCHS_TIERS = [[
     ['Um wie viel Uhr beginnt das Sommerfest am 24. Juni 2027?', '17:30 Uhr', '14:00 Uhr', '10:00 Uhr', '19:30 Uhr'],
     ['Wann sind die Sportferien 2027?', 'Vom 13. bis 28. Februar', 'Vom 1. bis 14. Februar', 'Vom 27. Februar bis 14. März', 'Vom 2. bis 17. Januar'],
     ['An welchem Datum ist der Tag der Stadt Zürcher Schulen 2027?', 'Am 23. März', 'Am 19. April', 'Am 17. Mai', 'Am 14. Juni'],
+    ['An welchem Datum begann das Schuljahr 2026/27?', 'Am 17. August 2026', 'Am 10. August 2026', 'Am 24. August 2026', 'Am 1. September 2026'],
+    ['Wie viele Jahre nach dem Bau des Schulhauses kam der «Züri-Modular»-Pavillon dazu?', '42 Jahre', '22 Jahre', '35 Jahre', '50 Jahre'],
+    ['Wie viele Jahre alt ist das Schulhaus, wenn die Erweiterung 2028 fertig ist?', '71 Jahre', '61 Jahre', '75 Jahre', '81 Jahre'],
+    ['Wie viele Wochen dauern die Herbst-, Weihnachts- und Sportferien 2026/27 zusammen?', '6 Wochen', '4 Wochen', '8 Wochen', '9 Wochen'],
 ]];
 
 window.QUIZ = {
