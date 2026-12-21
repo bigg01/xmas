@@ -104,6 +104,33 @@
         footer a { color: var(--ice); }
         .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
         .wrap { position: relative; z-index: 1; }
+        .board-link {
+            display: inline-block; margin-top: 10px; padding: 7px 16px; border-radius: 999px; text-decoration: none; font-weight: 600;
+            color: var(--gold); background: rgba(255,213,79,0.12); border: 2px solid rgba(255,213,79,0.45);
+        }
+        .board-link:hover { background: rgba(255,213,79,0.22); }
+        .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 auto 14px; max-width: 860px; }
+        .chip {
+            font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 6px 12px; border-radius: 999px;
+            color: var(--snow); background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.18);
+        }
+        .chip .n { font-size: 11px; color: #90a4ae; margin-left: 3px; }
+        .chip.on { background: var(--gold); color: #2a1a00; border-color: var(--gold); }
+        .chip.on .n { color: #5d4300; }
+        .tile { position: relative; }
+        .tile.hide { display: none; }
+        .share {
+            position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 10px; cursor: pointer;
+            font-size: 15px; color: var(--snow); background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+        }
+        .share:hover { background: rgba(255,213,79,0.25); }
+        .tile .head { padding-right: 34px; }
+        .toast {
+            position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px);
+            padding: 10px 18px; border-radius: 999px; background: #1b5e20; color: #fff; font-weight: 600; z-index: 10;
+            opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
@@ -111,7 +138,8 @@
     <div class="wrap">
         <header>
             <h1>Christchindlis Wiehnachtsspiele 🎄</h1>
-            <p>Achtezwänzg Spiele für Gross und Chli – jedes mit sinere eigene Bestenliste</p>
+            <p><span id="gameCount">30</span> Spiele für Gross und Chli – jedes mit sinere eigene Bestenliste</p>
+            <a class="board-link" href="bestenliste/">🏆 Gsamt-Bestenliste über alli Spiele</a>
             <button class="install" id="installBtn" hidden>📲 Als App installiere</button>
             <p class="install-hint" id="iosHint" hidden>📲 Als App: unde uf <b>Teile</b> ⬆️ tippe und denn <b>«Zum Home-Bildschirm»</b></p>
         </header>
@@ -122,148 +150,154 @@
             <div class="box"><span class="num" id="records">–</span><span class="lbl">Rekord iitreit</span></div>
             <div class="line" id="seasonLine"></div>
         </section>
+        <nav class="filters" id="filters" aria-label="Kategorie"></nav>
         <div class="grid" id="grid">
-            <a class="tile" href="guetzli-jagd/" data-game="guetzli-jagd">
+            <a class="tile" href="guetzli-jagd/" data-game="guetzli-jagd" data-cat="action">
                 <div class="head"><div class="icon">👼</div><div><h2>Guetzli-Jagd</h2><p>Iss alli Guetzli im Labyrinth – mit emne Zimtstern jagsch du d Schneemanne.</p></div></div>
                 <div class="tags"><span class="tag">Labyrinth</span><span class="tag">Klassiker</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/film-million/" data-game="film-million">
+            <a class="tile" href="classic/wiehnachts-suechbild/" data-game="wiehnachts-suechbild" data-cat="knobel chind">
+                <div class="head"><div class="icon">🔍</div><div><h2>Wiehnachts-Suechbild</h2><p>Zwei Bilder, fascht glich: find alli Unterschiid i de Stube, im Dorf, am Wiehnachtsmärt und i de Bachstube – bevor d Zit ablauft.</p></div></div>
+                <div class="tags"><span class="tag new">Neu</span><span class="tag">Suechbild</span><span class="tag">für Chind</span></div>
+                <ol class="top3"></ol>
+            </a>
+            <a class="tile" href="classic/film-million/" data-game="film-million" data-cat="quiz">
                 <div class="head"><div class="icon">🎬</div><div><h2>Die Film-Million</h2><p>12 Fragen rund ums Kino – von Disney und Weihnachtsklassikern bis Hollywood, Schweizer Filme und Filmgeschichte. Mit Publikums-Umfrage und Cineastin-Tipp.</p></div></div>
                 <div class="tags"><span class="tag new">Neu</span><span class="tag">Quiz</span><span class="tag">Film</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/business-english/" data-game="business-english">
+            <a class="tile" href="classic/business-english/" data-game="business-english" data-cat="lerne quiz">
                 <div class="head"><div class="icon">💼</div><div><h2>Business English</h2><p>Englisch fürs Büro lernen: Vokabeln, E-Mail-Formeln, höfliche Sätze, False Friends und Redewendungen – mit Erklärung zu jeder Aufgabe.</p></div></div>
-                <div class="tags"><span class="tag new">Neu</span><span class="tag">Lernen</span><span class="tag">English</span></div>
+                <div class="tags"><span class="tag">Lernen</span><span class="tag">English</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/auto-million/" data-game="auto-million">
+            <a class="tile" href="classic/auto-million/" data-game="auto-million" data-cat="quiz">
                 <div class="head"><div class="icon">🏎️</div><div><h2>Die Auto-Million</h2><p>12 Fragen rund ums Auto – von Logos und Verkehrsregeln bis Motorenbau und Formel 1. Mit Garagen-Umfrage und Mech-Tipp.</p></div></div>
-                <div class="tags"><span class="tag new">Neu</span><span class="tag">Quiz</span><span class="tag">Auto</span></div>
+                <div class="tags"><span class="tag">Quiz</span><span class="tag">Auto</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/ki-million/" data-game="ki-million">
+            <a class="tile" href="classic/ki-million/" data-game="ki-million" data-cat="quiz">
                 <div class="head"><div class="icon">🤖</div><div><h2>The AI Million</h2><p>12 questions about artificial intelligence, from chatbots to Transformers. The chatbot joker always sounds sure … but is it right?</p></div></div>
-                <div class="tags"><span class="tag new">Neu</span><span class="tag">Quiz</span><span class="tag">AI</span></div>
+                <div class="tags"><span class="tag">Quiz</span><span class="tag">AI</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/it-million/" data-game="it-million">
+            <a class="tile" href="classic/it-million/" data-game="it-million" data-cat="quiz">
                 <div class="head"><div class="icon">💻</div><div><h2>The IT Million</h2><p>12 IT questions from “How many bits are in a byte?” to nerd knowledge – with 50:50, an office poll and the admin’s tip.</p></div></div>
-                <div class="tags"><span class="tag new">Neu</span><span class="tag">Quiz</span><span class="tag">IT</span></div>
+                <div class="tags"><span class="tag">Quiz</span><span class="tag">IT</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/wiehnachts-million/" data-game="wiehnachts-million">
+            <a class="tile" href="classic/wiehnachts-million/" data-game="wiehnachts-million" data-cat="quiz">
                 <div class="head"><div class="icon">💰</div><div><h2>Die Weihnachts-Million</h2><p>12 Fragen, jede schwieriger – von 100 Franken bis zur Million. Mit 50:50, Familien-Umfrage und Samichlaus-Tipp.</p></div></div>
-                <div class="tags"><span class="tag new">Neu</span><span class="tag">Quiz</span><span class="tag">Wüsse</span></div>
+                <div class="tags"><span class="tag">Quiz</span><span class="tag">Wüsse</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/galaxie-post/" data-game="galaxie-post">
+            <a class="tile" href="classic/galaxie-post/" data-game="galaxie-post" data-cat="knobel">
                 <div class="head"><div class="icon">🚀</div><div><h2>Galaxie-Päcklipost</h2><p>Es Text-Abentüür: Bring es verlorns Wiehnachtspäckli bis Mitternacht a de Rand vo de Galaxie – mit emne pingelige Bordcomputer und viel Bürokratie.</p></div></div>
-                <div class="tags"><span class="tag new">Neu</span><span class="tag">Text-Abentüür</span><span class="tag">Rätsle</span></div>
+                <div class="tags"><span class="tag">Text-Abentüür</span><span class="tag">Rätsle</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/superhelde-quiz/" data-game="superhelde-quiz">
+            <a class="tile" href="classic/superhelde-quiz/" data-game="superhelde-quiz" data-cat="quiz">
                 <div class="head"><div class="icon">🦸</div><div><h2>Superhelden-Quiz</h2><p>Zehn Fragen über Superhelden, Superkräfte und Geheimidentitäten – schnell antworten, Serien sammeln, einmal 50:50.</p></div></div>
-                <div class="tags"><span class="tag new">Neu</span><span class="tag">Quiz</span><span class="tag">Wüsse</span></div>
+                <div class="tags"><span class="tag">Quiz</span><span class="tag">Wüsse</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/staerne-schlitte/" data-game="staerne-schlitte">
+            <a class="tile" href="classic/staerne-schlitte/" data-game="staerne-schlitte" data-cat="action">
                 <div class="head"><div class="icon">🛷</div><div><h2>Stärne-Schlitte</h2><p>Mit em Christchindli-Schlitte dur d Winternacht: Iisbrocke verschüüsse, em Chohle-Ballon uswiiche und Gschänkli sammle.</p></div></div>
-                <div class="tags"><span class="tag new">Neu</span><span class="tag">Weltall</span><span class="tag">Action</span></div>
+                <div class="tags"><span class="tag">Weltall</span><span class="tag">Action</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/paeckli-pack/" data-game="paeckli-pack">
+            <a class="tile" href="classic/paeckli-pack/" data-game="paeckli-pack" data-cat="knobel">
                 <div class="head"><div class="icon">🧱</div><div><h2>Päckli-Pack</h2><p>Gschänkli falled vom Himmel: dreh und schieb sie, bis ganzi Reihe voll sind – die chömed uf de Schlitte. Mit Stärn-Bonus!</p></div></div>
-                <div class="tags"><span class="tag new">Neu</span><span class="tag">Puzzle</span><span class="tag">Highscore</span></div>
+                <div class="tags"><span class="tag">Puzzle</span><span class="tag">Highscore</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/wiehnachts-woertli/" data-game="wiehnachts-woertli">
+            <a class="tile" href="classic/wiehnachts-woertli/" data-game="wiehnachts-woertli" data-cat="knobel lerne">
                 <div class="head"><div class="icon">✏️</div><div><h2>Chrüzworträtsel</h2><p>Jede Tag es neus Wiehnachts-Chrüzworträtsel uf Schwiizerdütsch – mit Hiiwiis, Ziit und Serie.</p></div></div>
-                <div class="tags"><span class="tag new">Neu</span><span class="tag">Tägli</span><span class="tag">Rätsel</span></div>
+                <div class="tags"><span class="tag">Tägli</span><span class="tag">Rätsel</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/bob-rennen/" data-game="bob-rennen">
+            <a class="tile" href="classic/bob-rennen/" data-game="bob-rennen" data-cat="rennen">
                 <div class="head"><div class="icon">🛷</div><div><h2>Bob-Rennen</h2><p>Schnäll aaschiebe, denn dur de Iischanal sause! I de Kurve gäge d Fliehchraft stüüre – und nöd a d Wand.</p></div></div>
                 <div class="tags"><span class="tag">Rennen</span><span class="tag">Ziitjagd</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/wiehnachts-solitaer/" data-game="wiehnachts-solitaer">
+            <a class="tile" href="classic/wiehnachts-solitaer/" data-game="wiehnachts-solitaer" data-cat="brett">
                 <div class="head"><div class="icon">🃏</div><div><h2>Wiehnachts-Solitär</h2><p>Klondike-Patience mit Wiehnachtscharte: tippe oder zieh, mit Zrugg, Tipp und Fertig-mache.</p></div></div>
                 <div class="tags"><span class="tag">Charte</span><span class="tag">Allei</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/gimpeli-jagd/" data-game="gimpeli-jagd">
+            <a class="tile" href="classic/gimpeli-jagd/" data-game="gimpeli-jagd" data-cat="action chind">
                 <div class="head"><div class="icon">🐦</div><div><h2>Gimpeli-Jagd</h2><p>Dicki Winter-Gimpel flatterred übers verschneite Dorf – triff sie mit Schneebäll und find di versteckte Bonus-Ziil. 90 Sekunde!</p></div></div>
                 <div class="tags"><span class="tag">Ziele</span><span class="tag">Highscore</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/chlaus-chlapf/" data-game="chlaus-chlapf">
+            <a class="tile" href="classic/chlaus-chlapf/" data-game="chlaus-chlapf" data-cat="action">
                 <div class="head"><div class="icon">🥊</div><div><h2>Chlaus-Chlapf</h2><p>Samichlaus, Schmutzli, Grittibänz und Schneemaa im Duell: Fuuscht, Tritt, Spezial-Wurf – allei gäge alli oder online.</p></div></div>
                 <div class="tags"><span class="tag online">🌐 Online</span><span class="tag">Kampf</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/wiehnachts-muehli/" data-game="wiehnachts-muehli">
+            <a class="tile" href="classic/wiehnachts-muehli/" data-game="wiehnachts-muehli" data-cat="brett">
                 <div class="head"><div class="icon">🔴</div><div><h2>Wiehnachts-Mühli</h2><p>Mühle mit rote und goldige Christbaumkugle: setze, fahre, springe – gäge de Computer, zu zweit oder online.</p></div></div>
                 <div class="tags"><span class="tag online">🌐 Online</span><span class="tag">Brättspiel</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/schneeball-pingpong/" data-game="schneeball-pingpong">
+            <a class="tile" href="classic/schneeball-pingpong/" data-game="schneeball-pingpong" data-cat="action">
                 <div class="head"><div class="icon">🏓</div><div><h2>Schneeball-Pingpong</h2><p>Schlag de Schneeball übers Iis – gäge de Computer, zu zweit am gliiche Grät oder online.</p></div></div>
                 <div class="tags"><span class="tag online">🌐 Online</span><span class="tag">2 Spieler</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/guetzli-tictactoe/" data-game="guetzli-tictactoe">
+            <a class="tile" href="classic/guetzli-tictactoe/" data-game="guetzli-tictactoe" data-cat="brett chind">
                 <div class="head"><div class="icon">⭐</div><div><h2>Guetzli-Tic-Tac-Toe</h2><p>Zimtstern gäge Mailänderli: drü i ere Reihe gwünnt. Gäge de Computer, zu zweit oder online.</p></div></div>
                 <div class="tags"><span class="tag online">🌐 Online</span><span class="tag">Brättspiel</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/guetzli-rally/" data-game="guetzli-rally">
+            <a class="tile" href="classic/guetzli-rally/" data-game="guetzli-rally" data-cat="rennen chind">
                 <div class="head"><div class="icon">🏎️</div><div><h2>Guetzli-Rally</h2><p>Es eifachs Autorenne im Schnee: Gas git s Auto elei, du stüürsch nur. 3 Runde, 2 Strecke.</p></div></div>
                 <div class="tags"><span class="tag">eifach</span><span class="tag">Autorenne</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/chlaetter-chindli/" data-game="chlaetter-chindli">
+            <a class="tile" href="classic/chlaetter-chindli/" data-game="chlaetter-chindli" data-cat="action">
                 <div class="head"><div class="icon">🪜</div><div><h2>Chlätter-Chindli</h2><p>Chlätter d Leitere ufe, gump über d Chohlesäck vom Schmutzli und rett s Gschänkli.</p></div></div>
                 <div class="tags"><span class="tag">Chlättere</span><span class="tag">Gümpe</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/grittibaenz-huepfer/" data-game="grittibaenz-huepfer">
+            <a class="tile" href="classic/grittibaenz-huepfer/" data-game="grittibaenz-huepfer" data-cat="action chind">
                 <div class="head"><div class="icon">🥨</div><div><h2>Grittibänz-Hüpfer</h2><p>Hüpf dur s Winterland, stampf uf d Schneemanne und sammle Guetzli bis zum Ziil.</p></div></div>
                 <div class="tags"><span class="tag">Jump'n'Run</span><span class="tag">Level</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/iispalast/" data-game="iispalast">
+            <a class="tile" href="classic/iispalast/" data-game="iispalast" data-cat="action">
                 <div class="head"><div class="icon">🏰</div><div><h2>Iispalast</h2><p>Dur d Gäng vom Iispalast – schmeiss Schneebäll, find de Schlüssel und de Usgang.</p></div></div>
                 <div class="tags"><span class="tag">3D</span><span class="tag">Labyrinth</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/guetzli-memory/" data-game="guetzli-memory">
+            <a class="tile" href="classic/guetzli-memory/" data-game="guetzli-memory" data-cat="knobel chind">
                 <div class="head"><div class="icon">🍪</div><div><h2>Guetzli-Memory</h2><p>Find d Paar: Mailänderli, Zimtstern, Brunsli, Spitzbueb und meh.</p></div></div>
                 <div class="tags"><span class="tag online">🌐 Online</span><span class="tag">👥 zu zweit</span><span class="tag">für Chind</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/schlittelbahn/" data-game="schlittelbahn">
+            <a class="tile" href="classic/schlittelbahn/" data-game="schlittelbahn" data-cat="rennen chind">
                 <div class="head"><div class="icon">🛷</div><div><h2>Schlittelbahn</h2><p>Saus de Hang abe, wich de Tanne us und gump über d Schanze.</p></div></div>
                 <div class="tags"><span class="tag">Endlos</span><span class="tag">schnell</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/chugle-match/" data-game="chugle-match">
+            <a class="tile" href="classic/chugle-match/" data-game="chugle-match" data-cat="knobel">
                 <div class="head"><div class="icon">⭐</div><div><h2>Chugle-Match</h2><p>Tuusch d Christbaumchugle – drü glichi verschwinded. Level für Level.</p></div></div>
                 <div class="tags"><span class="tag">Knobel</span><span class="tag">gmüetlich</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/schneeballwurf/" data-game="schneeballwurf">
+            <a class="tile" href="classic/schneeballwurf/" data-game="schneeballwurf" data-cat="action knobel">
                 <div class="head"><div class="icon">☃️</div><div><h2>Schneeballwurf</h2><p>Schlüdere Schneebäll uf d Türm vo de freche Schneemanne.</p></div></div>
                 <div class="tags"><span class="tag">Physik</span><span class="tag">8 Level</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/schneeballschlacht/" data-game="schneeballschlacht">
+            <a class="tile" href="classic/schneeballschlacht/" data-game="schneeballschlacht" data-cat="action">
                 <div class="head"><div class="icon">❄️</div><div><h2>Schneeballschlacht</h2><p>D Wiehnachts-Invasion chunnt! Schmeiss Schneebäll vo dine Schneeburge us.</p></div></div>
                 <div class="tags"><span class="tag">Wälle</span><span class="tag">Action</span></div>
                 <ol class="top3"></ol>
             </a>
-            <a class="tile" href="classic/schlittespur/" data-game="schlittespur">
+            <a class="tile" href="classic/schlittespur/" data-game="schlittespur" data-cat="action">
                 <div class="head"><div class="icon">🏁</div><div><h2>Schlittespur</h2><p>Zieh dini Spur dur de Schnee und lass d Gegner inelaufe. Au zu zweit.</p></div></div>
                 <div class="tags"><span class="tag online">🌐 Online</span><span class="tag">👥 zu zweit</span><span class="tag">Duell</span></div>
                 <ol class="top3"></ol>
@@ -276,6 +310,68 @@
         </footer>
     </div>
     <script>
+        // Category filter (?kat=… in the link), share buttons and the game count
+        (() => {
+            const grid = document.getElementById('grid');
+            const tiles = [...grid.querySelectorAll('.tile')];
+            document.getElementById('gameCount').textContent = tiles.length;
+            for (const t of tiles) {
+                const extra = [];
+                if (t.querySelector('.tag.new')) extra.push('neu');
+                if (t.querySelector('.tag.online')) extra.push('online');
+                t.dataset.cat = `${t.dataset.cat || ''} ${extra.join(' ')}`.trim();
+            }
+            const CATS = [['alli', '🎄 Alli'], ['neu', '✨ Neu'], ['quiz', '❓ Quiz'], ['action', '💥 Action'], ['rennen', '🏁 Rennen'],
+                ['knobel', '🧩 Knobel'], ['brett', '🃏 Brätt & Charte'], ['lerne', '📚 Lerne'], ['chind', '🧒 Für Chind'], ['online', '🌐 Online']];
+            const nav = document.getElementById('filters');
+            const has = (t, k) => k === 'alli' || t.dataset.cat.split(' ').includes(k);
+            const chips = {};
+            for (const [k, label] of CATS) {
+                const n = tiles.filter(t => has(t, k)).length;
+                if (!n) continue;
+                const b = document.createElement('button');
+                b.className = 'chip'; b.type = 'button';
+                b.innerHTML = `${label}<span class="n">${n}</span>`;
+                b.addEventListener('click', () => select(k, true));
+                nav.appendChild(b);
+                chips[k] = b;
+            }
+            function select(k, push) {
+                if (!chips[k]) k = 'alli';
+                for (const [c, b] of Object.entries(chips)) b.classList.toggle('on', c === k);
+                for (const t of tiles) t.classList.toggle('hide', !has(t, k));
+                if (push) {
+                    const u = new URL(location.href);
+                    if (k === 'alli') u.searchParams.delete('kat'); else u.searchParams.set('kat', k);
+                    history.replaceState(null, '', u);
+                }
+            }
+            select(new URLSearchParams(location.search).get('kat') || 'alli', false);
+
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            document.body.appendChild(toast);
+            let toastTimer;
+            const say = text => { toast.textContent = text; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2200); };
+            async function share(title, url) {
+                if (navigator.share) {
+                    try { await navigator.share({ title, text: `${title} – Christchindlis Wiehnachtsspiele`, url }); return; }
+                    catch (e) { if (e.name === 'AbortError') return; }
+                }
+                try { await navigator.clipboard.writeText(url); say('🔗 Link kopiert!'); }
+                catch { prompt('Link zum Teile:', url); }
+            }
+            for (const t of tiles) {
+                const b = document.createElement('button');
+                b.className = 'share'; b.type = 'button';
+                const title = t.querySelector('h2').textContent;
+                b.title = b.ariaLabel = `${title} teile`;
+                b.textContent = '🔗';
+                b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); share(title, new URL(t.getAttribute('href'), location.href).href); });
+                t.appendChild(b);
+            }
+        })();
+
         // Advent wreath and Christmas countdown
         (() => {
             const today = new Date();

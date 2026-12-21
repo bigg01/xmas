@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Wiehnachts-Suechbild – find d Unterschiid zwüsche zwei Bilder">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🔍 Wiehnachts-Suechbild</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage { max-width: 1240px; }
+        .pics { display: flex; gap: 16px; align-items: center; justify-content: center; }
+        .stage .pics canvas {
+            cursor: crosshair;
+            touch-action: none;
+            box-shadow: 0 0 0 3px #b71c1c, 0 0 0 6px #f4f8ff, 0 8px 24px rgba(0,0,0,0.55);
+        }
+        #hudTime.low { color: #ff5252; }
+        #hudTime.hurt { animation: hurt 0.45s ease; }
+        @keyframes hurt { 0%, 100% { transform: none; } 20% { transform: translateX(-4px); color: #ff1744; } 60% { transform: translateX(4px); color: #ff1744; } }
+        .icon-btn:disabled { opacity: 0.35; cursor: default; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">Wiehnachts-Suechbild</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Bild</span><span class="value" id="hudLevel">1</span></div>
+            <div class="stat"><span class="label">Zit</span><span class="value" id="hudTime">0:00</span></div>
+            <div class="stat"><span class="label">Gfunde</span><span class="value" id="hudFound">0/0</span></div>
+            <div class="stat"><span class="label">Pünkt</span><span class="value" id="hudScore">0</span></div>
+            <div class="buttons">
+                <button class="icon-btn" id="hintBtn" aria-label="Tipp" title="Tipp (H) – choscht 10 Sekunde" disabled>💡</button>
+                <button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button>
+            </div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="pics" id="pics">
+                <canvas id="picA" aria-label="Bild links"></canvas>
+                <canvas id="picB" aria-label="Bild rechts"></canvas>
+            </div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Wiehnachts-Suechbild 🔍</h2>
+                <p>Zwei Bilder – fascht glich. Find alli Unterschiid, bevor d Zit ablauft! Tipp eifach uf d Stell, wo öppis andersch isch, im linke oder im rächte Bild.</p>
+                <div class="how" style="display:grid;grid-template-columns:auto 1fr;gap:6px 10px;text-align:left;max-width:380px;font-size:14px;color:#cfd8dc">
+                    <span>❌</span><span>Falsch tippt choscht 5 Sekunde</span>
+                    <span>💡</span><span>Ei Tipp pro Bild – choscht 10 Sekunde</span>
+                    <span>⏱</span><span>Übrigi Zit git Bonuspünkt</span>
+                    <span>⭐</span><span>Jedes Bild het meh Unterschiid und weniger Zit</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Los gaht’s!</button>
+                <p class="muted" id="record"></p>
+            </section>
+            <section class="overlay" id="clearOverlay">
+                <h2 id="clearTitle">Bild gschafft! ⭐</h2>
+                <p id="clearText"></p>
+                <p class="muted" id="nextInfo"></p>
+                <button class="btn" id="nextBtn">Witer ➜</button>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">D Zit isch um! ⏰</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <a class="btn secondary" href="../../">Alli Spiele</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=6"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>

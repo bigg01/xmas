@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Gsamt-Bestenliste über alli Christchindlis Wiehnachtsspiele">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <title>🏆 Gsamt-Bestenliste – Christchindlis Wiehnachtsspiele</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #ffd54f; --ice: #b3e5fc; --red: #e53935; --snow: #f4f8ff; --panel: rgba(8, 16, 40, 0.88); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { background: #040816; }
+        body {
+            min-height: 100vh; font-family: 'Fredoka', system-ui, sans-serif; color: var(--snow);
+            background: radial-gradient(ellipse at top, #1a2a5e 0%, #0a1230 55%, #040816 100%) fixed;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .wrap { max-width: 960px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top, 0px)) 12px calc(28px + env(safe-area-inset-bottom, 0px)); }
+        .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .back { color: var(--ice); font-size: 14px; text-decoration: none; padding: 6px 12px; border-radius: 10px; background: rgba(255,255,255,0.08); }
+        .share { font: inherit; font-size: 14px; cursor: pointer; color: var(--snow); padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); }
+        h1 {
+            font-family: 'Mountains of Christmas', 'Fredoka', cursive; text-align: center; margin: 10px 0 4px;
+            font-size: clamp(32px, 8vw, 52px); color: var(--gold); line-height: 1.05;
+            text-shadow: 0 2px 0 #9b1b1b, 0 0 16px rgba(255, 213, 79, 0.4);
+        }
+        .intro { text-align: center; color: #cfd8dc; max-width: 620px; margin: 0 auto 16px; font-size: 15px; line-height: 1.35; }
+        .panel { background: var(--panel); border: 2px solid rgba(255, 213, 79, 0.35); border-radius: 16px; padding: 12px; box-shadow: 0 0 0 3px rgba(183,28,28,0.5), 0 8px 24px rgba(0,0,0,0.4); }
+        .find { display: flex; gap: 8px; margin-bottom: 10px; }
+        .find input { flex: 1; font: inherit; font-size: 15px; padding: 7px 12px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: var(--snow); }
+        table { width: 100%; border-collapse: collapse; font-size: 15px; }
+        th { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #90a4ae; text-align: left; padding: 4px 6px; }
+        td { padding: 6px; border-top: 1px solid rgba(255,255,255,0.07); }
+        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+        td.pts { color: var(--gold); font-weight: 700; }
+        td.rank { width: 38px; text-align: center; }
+        td.who { overflow-wrap: anywhere; }
+        td.who small { display: block; color: #90a4ae; font-size: 12px; }
+        tr.me td { background: rgba(105, 240, 174, 0.14); }
+        tr.hide { display: none; }
+        .medals { white-space: nowrap; }
+        .muted { color: #78909c; text-align: center; padding: 12px; }
+        h2 { font-family: 'Mountains of Christmas', 'Fredoka', cursive; color: var(--gold); text-align: center; font-size: clamp(26px, 6vw, 36px); margin: 24px 0 10px; }
+        .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+        .game { background: var(--panel); border: 2px solid rgba(255, 213, 79, 0.25); border-radius: 14px; padding: 10px 12px; }
+        .game h3 { font-size: 17px; display: flex; gap: 8px; align-items: center; }
+        .game h3 a { color: var(--gold); text-decoration: none; }
+        .game ol { list-style: none; margin-top: 6px; font-size: 14px; display: grid; gap: 2px; }
+        .game li { display: grid; grid-template-columns: 26px 1fr auto; gap: 6px; }
+        .game li.me { color: #69f0ae; }
+        .game .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .game .pts { color: var(--gold); font-variant-numeric: tabular-nums; }
+        .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; background: #1b5e20; color: #fff; font-weight: 600; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="top">
+            <a class="back" href="../">⬅ Alli Spiele</a>
+            <button class="share" id="shareBtn" type="button">🔗 Teile</button>
+        </div>
+        <h1>🏆 Gsamt-Bestenliste</h1>
+        <p class="intro">Wer isch de Wiehnachts-Champion über alli Spiel? Für jedi Platzierig i de Top 10 vo eme Spiel gits Pünkt: <b>1. Platz 10 Pünkt</b>, 2. Platz 9 … bis 10. Platz 1 Pünkt. Gliichi Näme wärded zämezellt.</p>
+        <section class="panel">
+            <div class="find"><input id="find" type="search" placeholder="🔎 Name sueche…" autocomplete="off"></div>
+            <table>
+                <thead><tr><th>#</th><th>Name</th><th class="num">Pünkt</th><th class="num">Medaille</th><th class="num">Spiel</th></tr></thead>
+                <tbody id="rows"><tr><td colspan="5" class="muted">Lade…</td></tr></tbody>
+            </table>
+        </section>
+        <h2>Top 10 vo jedem Spiel</h2>
+        <div class="games" id="games"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script>
+        (async () => {
+            const $ = id => document.getElementById(id);
+            const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+            const fmt = n => Number(n).toLocaleString('de-CH');
+            const norm = s => String(s).toLowerCase().replace(/\s+/g, '');
+            let me = '';
+            try { me = norm(JSON.parse(localStorage.getItem('chindliChase.name') || '""')); } catch { /* ignore */ }
+
+            $('shareBtn').addEventListener('click', async () => {
+                const url = location.href.split('#')[0];
+                if (navigator.share) { try { await navigator.share({ title: 'Gsamt-Bestenliste – Christchindlis Wiehnachtsspiele', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+                try { await navigator.clipboard.writeText(url); $('toast').textContent = '🔗 Link kopiert!'; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 2000); }
+                catch { prompt('Link zum Teile:', url); }
+            });
+
+            // the games on the hub (title, icon, link) – disabled games without a tile are left out
+            let info = [];
+            try {
+                const doc = new DOMParser().parseFromString(await (await fetch('../')).text(), 'text/html');
+                info = [...doc.querySelectorAll('.tile[data-game]')].map(t => ({
+                    id: t.dataset.game, href: '../' + t.getAttribute('href'),
+                    title: t.querySelector('h2').textContent, icon: t.querySelector('.icon').textContent,
+                }));
+            } catch { /* fall back to the ids below */ }
+
+            let games;
+            try {
+                const ctrl = new AbortController();
+                setTimeout(() => ctrl.abort(), 5000);
+                const res = await fetch('../api/scores?game=all', { signal: ctrl.signal });
+                if (!res.ok) throw new Error(res.status);
+                games = (await res.json()).games || {};
+            } catch {
+                $('rows').innerHTML = '<tr><td colspan="5" class="muted">❄️ D Bestenliste isch grad iigschneit – probier’s spöter nomal.</td></tr>';
+                return;
+            }
+            if (!info.length) info = Object.keys(games).map(id => ({ id, href: `../classic/${id}/`, title: id, icon: '🎮' }));
+
+            // overall ranking: 10 points for 1st place … 1 for 10th, summed per name
+            const players = new Map();
+            for (const g of info) {
+                (games[g.id] || []).slice(0, 10).forEach((r, i) => {
+                    const k = norm(r.name);
+                    if (!k) return;
+                    const p = players.get(k) || { name: r.name.trim(), pts: 0, medals: [0, 0, 0], games: new Set(), best: null };
+                    p.pts += 10 - i;
+                    if (i < 3) p.medals[i]++;
+                    p.games.add(g.id);
+                    if (!p.best || i < p.best.i) p.best = { i, title: g.title };
+                    players.set(k, p);
+                });
+            }
+            const list = [...players.entries()].sort((a, b) => b[1].pts - a[1].pts || b[1].medals[0] - a[1].medals[0] || b[1].medals[1] - a[1].medals[1] || a[1].name.localeCompare(b[1].name));
+            const rows = $('rows');
+            rows.textContent = '';
+            if (!list.length) rows.innerHTML = '<tr><td colspan="5" class="muted">No leer – spiel öppis und hol der de erscht Platz!</td></tr>';
+            let rank = 0, prev = null;
+            list.forEach(([k, p], i) => {
+                if (p.pts !== prev) { rank = i + 1; prev = p.pts; }
+                const tr = el('tr', k === me ? 'me' : '');
+                tr.dataset.name = k;
+                tr.appendChild(el('td', 'rank', ['🥇', '🥈', '🥉'][rank - 1] || `${rank}.`));
+                const who = el('td', 'who', p.name);
+                who.appendChild(el('small', '', `bescht: ${p.best.i + 1}. Platz i ${p.best.title}`));
+                tr.appendChild(who);
+                tr.appendChild(el('td', 'num pts', fmt(p.pts)));
+                const m = p.medals.map((n, j) => n ? `${['🥇', '🥈', '🥉'][j]}${n}` : '').filter(Boolean).join(' ');
+                tr.appendChild(el('td', 'num medals', m || '–'));
+                tr.appendChild(el('td', 'num', p.games.size));
+                rows.appendChild(tr);
+            });
+            $('find').addEventListener('input', e => {
+                const q = norm(e.target.value);
+                for (const tr of rows.querySelectorAll('tr[data-name]')) tr.classList.toggle('hide', !!q && !tr.dataset.name.includes(q));
+            });
+            if (me) rows.querySelector('tr.me')?.scrollIntoView({ block: 'center' });
+
+            // top 10 of every game, the ones with most entries first
+            const box = $('games');
+            for (const g of [...info].sort((a, b) => (games[b.id] || []).length - (games[a.id] || []).length)) {
+                const card = el('section', 'game');
+                const h = el('h3');
+                h.appendChild(el('span', '', g.icon));
+                const a = el('a', '', g.title); a.href = g.href;
+                h.appendChild(a);
+                card.appendChild(h);
+                const ol = el('ol');
+                const top = (games[g.id] || []).slice(0, 10);
+                if (!top.length) ol.appendChild(el('li', '', '')).append(el('span', ''), el('span', 'who', 'No kei Rekord'), el('span', ''));
+                top.forEach((r, i) => {
+                    const li = el('li', norm(r.name) === me ? 'me' : '');
+                    li.append(el('span', '', ['🥇', '🥈', '🥉'][i] || `${i + 1}.`), el('span', 'who', r.name), el('span', 'pts', fmt(r.score)));
+                    ol.appendChild(li);
+                });
+                card.appendChild(ol);
+                box.appendChild(card);
+            }
+        })();
+    </script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>

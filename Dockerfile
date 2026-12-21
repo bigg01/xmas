@@ -6,6 +6,7 @@ COPY index.html manifest.json sw.js ./
 COPY icons ./icons
 COPY guetzli-jagd ./guetzli-jagd
 COPY classic ./classic
+COPY bestenliste ./bestenliste
 RUN sed -i \
       -e "s|game.js?v=[^\"]*|game.js?v=${VERSION}|" \
       -e "s|\(<span id=\"version\">[^<]*\)</span>|\1 · ${VERSION}</span>|" \
