@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Gschänkli-Schiebe – schieb alli Päckli uf d Schlitte-Plätz">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>📦 Gschänkli-Schiebe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage canvas { touch-action: none; cursor: pointer; }
+        .lvlname { width: 100%; max-width: 560px; text-align: center; color: var(--ice); font-weight: 600; font-size: 15px; }
+        .pad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 46px); gap: 6px; justify-content: center; }
+        .pad button { font-size: 22px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.25); background: var(--panel); color: var(--snow); touch-action: manipulation; cursor: pointer; }
+        .pad [data-dir=up] { grid-column: 2; }
+        .pad [data-dir=left] { grid-column: 1; grid-row: 2; }
+        .pad [data-dir=down] { grid-column: 2; grid-row: 2; }
+        .pad [data-dir=right] { grid-column: 3; grid-row: 2; }
+        .controls { display: flex; gap: 14px; align-items: center; justify-content: center; }
+        .side { display: flex; gap: 6px; }
+        @media (pointer: coarse) { .side { flex-direction: column; } }
+        .side .btn { padding: 8px 14px; font-size: 15px; }
+        .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; width: 100%; max-width: 460px; }
+        .lvl { font: inherit; color: var(--snow); cursor: pointer; padding: 8px 6px; border-radius: 12px; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.2); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+        .lvl b { font-size: 20px; color: var(--gold); }
+        .lvl span { font-size: 12px; }
+        .lvl small { font-size: 11px; color: #69f0ae; min-height: 13px; }
+        .lvl.done { border-color: rgba(105,240,174,0.6); }
+        .lvl.locked { opacity: 0.4; cursor: default; }
+        @media (pointer: fine) { .pad { display: none; } }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">Gschänkli-Schiebe</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Level</span><span class="value" id="hudLevel">1</span></div>
+            <div class="stat"><span class="label">Schritt</span><span class="value" id="hudMoves">0</span></div>
+            <div class="stat"><span class="label">Gschobe</span><span class="value" id="hudPushes">0</span></div>
+            <div class="stat"><span class="label">No offe</span><span class="value" id="hudLeft">0</span></div>
+            <div class="stat"><span class="label">Gsamt</span><span class="value" id="hudTotal">0</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <div class="lvlname" id="lvlName"></div>
+        <main class="stage" id="stage">
+            <canvas id="game" aria-label="Spielfeld"></canvas>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Gschänkli-Schiebe 📦</h2>
+                <p>De Wichtel mues alli Päckli uf d Schlitte-Plätz ★ schiebe. Er cha nur schiebe, nöd zieh – und nur eis Päckli ufs Mal!</p>
+                <p class="muted">Pfiiltaste / WASD, wüsche oder uf es Feld tippe · Z = zrugg · R = neu</p>
+                <div class="levels" id="levelGrid"></div>
+                <p class="muted" id="menuTotal"></p>
+            </section>
+            <section class="overlay" id="winOverlay">
+                <h2 id="winTitle">Gschafft!</h2>
+                <p id="winText"></p>
+                <p class="muted" id="winTotal"></p>
+                <div class="row">
+                    <button class="btn" id="nextBtn">Nächschts Level ➜</button>
+                    <button class="btn secondary" id="replayBtn">↻ Nomal</button>
+                    <button class="btn secondary" id="menuBtn">Level</button>
+                </div>
+                <div id="winScores"></div>
+            </section>
+        </main>
+        <div class="controls">
+            <div class="pad">
+                <button data-dir="up" aria-label="ufe">⬆️</button>
+                <button data-dir="left" aria-label="links">⬅️</button>
+                <button data-dir="down" aria-label="abe">⬇️</button>
+                <button data-dir="right" aria-label="rächts">➡️</button>
+            </div>
+            <div class="side">
+                <button class="btn secondary" id="undoBtn">↶ Zrugg</button>
+                <button class="btn secondary" id="resetBtn">↻ Neu</button>
+                <button class="btn secondary" id="levelsBtn">☰ Level</button>
+            </div>
+        </div>
+    </div>
+    <script src="../shared/kit.js?v=6"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>
