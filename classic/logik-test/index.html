@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Logik-Test: Wie geht's weiter? Bilderreihen, Zahlenfolgen, Buchstabenfolgen und Matrizen wie im Eignungstest">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🧠 Logik-Test: Wie geht's weiter?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        html, body { overflow: auto; }
+        #app { height: auto; min-height: var(--app-h, 100dvh); }
+        .stage { align-items: flex-start; touch-action: auto; flex: 1 0 auto; }
+        .card { width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 16px; background: var(--panel); border: 2px solid rgba(255,213,79,0.3); }
+        .qtop { display: flex; justify-content: space-between; font-size: 13px; color: #90a4ae; }
+        .qtop .lvl { color: var(--ice); }
+        .prompt { font-size: clamp(17px, 4.6vw, 21px); font-weight: 600; text-align: center; color: var(--gold); }
+        .timebar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.1); overflow: hidden; }
+        .timebar div { height: 100%; background: linear-gradient(90deg, #66bb6a, #ffd54f); transition: width 0.2s linear; }
+        .timebar div.low { background: #ff5252; }
+        .show { display: grid; gap: 6px; justify-content: center; }
+        .show.figures { grid-template-columns: repeat(auto-fit, minmax(0, 84px)); }
+        .show.numbers, .show.letters { grid-template-columns: repeat(6, minmax(0, 64px)); }
+        .show.matrix { grid-template-columns: repeat(3, 84px); }
+        .cell { aspect-ratio: 1; background: #fffdf5; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 2px #cfd8dc; }
+        .cell .fig { width: 92%; height: 92%; }
+        .cell.ask { background: rgba(255,213,79,0.15); box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold); font-size: 34px; font-weight: 700; }
+        .cell.txt { color: #263238; font-size: clamp(18px, 5vw, 26px); font-weight: 700; aspect-ratio: auto; min-height: 56px; }
+        .show.numbers .cell.ask, .show.letters .cell.ask { aspect-ratio: auto; min-height: 56px; }
+        .opts { display: grid; gap: 8px; }
+        .opts.pics { grid-template-columns: repeat(4, minmax(0, 96px)); justify-content: center; }
+        .opts.words { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .opt { position: relative; font: inherit; cursor: pointer; border-radius: 12px; border: 3px solid rgba(255,255,255,0.2); background: #fffdf5; color: #263238; padding: 4px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
+        .opts.words .opt { aspect-ratio: auto; min-height: 56px; font-size: clamp(18px, 5vw, 24px); font-weight: 700; }
+        .opt .fig { width: 100%; height: 100%; }
+        .opt .key { position: absolute; top: -9px; left: -7px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #2a1a00; background: var(--gold); box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+        .opts { padding-top: 6px; }
+        .opt:hover:not(:disabled) { border-color: var(--gold); }
+        .opt.right { border-color: #00c853; box-shadow: 0 0 0 3px rgba(0,200,83,0.4); }
+        .opt.wrong { border-color: #ff1744; opacity: 0.75; }
+        .opt:disabled { cursor: default; }
+        .explain { padding: 10px 12px; border-radius: 12px; font-size: 15px; line-height: 1.35; }
+        .explain.ok { background: rgba(0,200,83,0.15); border: 1px solid rgba(0,200,83,0.5); }
+        .explain.bad { background: rgba(255,82,82,0.12); border: 1px solid rgba(255,82,82,0.5); }
+        #nextBtn { align-self: center; }
+        @media (max-width: 420px) { .show.figures { grid-template-columns: repeat(auto-fit, minmax(0, 68px)); } .show.matrix { grid-template-columns: repeat(3, 72px); } }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alle Spiele</a>
+            <div class="title">Logik-Test</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Punkte</span><span class="value" id="hudScore">0</span></div>
+            <div class="stat"><span class="label">Richtig</span><span class="value" id="hudRight">0/0</span></div>
+            <div class="stat"><span class="label">Serie</span><span class="value" id="hudStreak">0</span></div>
+            <div class="stat"><span class="label">Rekord</span><span class="value" id="hudBest">0</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ein/aus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="card">
+                <div class="qtop"><span id="qNum">Frage 1 von 12</span><span class="lvl" id="qLevel">leicht</span></div>
+                <div class="timebar"><div id="timeBar"></div></div>
+                <div class="prompt" id="qPrompt"></div>
+                <div class="show" id="show"></div>
+                <div class="opts" id="opts"></div>
+                <div class="explain" id="explain" hidden></div>
+                <button class="btn" id="nextBtn" hidden>Weiter ➜</button>
+            </div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Wie geht’s weiter? 🧠</h2>
+                <p>Logik-Aufgaben wie im Eignungstest für Informatik-Lehrstellen: Bilderreihen, Zahlen- und Buchstabenfolgen und Matrizen. Finde die Regel und wähle die richtige Fortsetzung!</p>
+                <div class="how" style="display:grid;grid-template-columns:auto 1fr;gap:4px 10px;text-align:left;max-width:400px;font-size:14px;color:#cfd8dc">
+                    <span>🔷</span><span>Bilderreihen: Anzahl, Drehung, Füllung, Farbe, Form, Punkt</span>
+                    <span>🔢</span><span>Zahlen- und Buchstabenfolgen</span>
+                    <span>▦</span><span>3×3-Matrizen: Welches Bild fehlt?</span>
+                    <span>⏱</span><span>12 Aufgaben, je 40 Sekunden, von leicht bis schwer</span>
+                    <span>💡</span><span>Nach jeder Aufgabe wird die Regel erklärt</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Test starten</button>
+                <p class="muted">Tasten A–D oder 1–4, Enter für weiter. Jede Runde ist neu gemischt.</p>
+                <p class="muted" id="record"></p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Auswertung</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Neuer Test</button>
+                    <a class="btn secondary" href="../../">Alle Spiele</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=6"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>
