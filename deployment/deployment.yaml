@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: santa-claus-game
-        image: ghcr.io/bigg01/santa@sha256:cf98b5fe8edc2ae45385b8959dafa44dc741d1daf5d53da80e1c416b1d43a303
+        image: ghcr.io/bigg01/santa@sha256:8e3540258de048d5f3ba5c880f079d5702b65a391cbf8cf4ace4afc182830ec1
         imagePullPolicy: Always
         securityContext:
           allowPrivilegeEscalation: false
