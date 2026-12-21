@@ -96,7 +96,21 @@ const Kit = (() => {
         document.addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && e.target.tagName !== 'INPUT') Sound.toggle(); });
         document.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
         const m = location.pathname.match(/\/classic\/([^/]+)\//);
-        if (m) Scores.played(m[1]);
+        if (m) { Scores.played(m[1]); presence(m[1]); }
+    }
+
+    // Check in with the backend every 30 s so the hub can show who is online (in memory there, no names)
+    function presence(game) {
+        let id;
+        try { id = sessionStorage.getItem('presence.id'); } catch { /* private mode */ }
+        if (!id) { id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); try { sessionStorage.setItem('presence.id', id); } catch { /* ignore */ } }
+        const url = `/api/presence?id=${id}&game=${encodeURIComponent(game)}`;
+        const ping = () => { if (!document.hidden) fetch(url, { method: 'POST', keepalive: true }).catch(() => {}); };
+        const leave = () => { try { navigator.sendBeacon(url + '&leave=1'); } catch { /* ignore */ } };
+        ping();
+        setInterval(ping, 30000);
+        document.addEventListener('visibilitychange', () => (document.hidden ? leave() : ping()));
+        addEventListener('pagehide', leave);
     }
 
     // Fit a canvas with a fixed virtual size into the stage, crisp on HiDPI. Returns the scale.
@@ -231,5 +245,5 @@ const Kit = (() => {
         },
     };
 
-    return { $, store, fmt, rand, vibrate, Sound, showOverlay, updateMute, init, fitCanvas, isTouch, Scores, bindControls };
+    return { $, store, fmt, rand, vibrate, Sound, showOverlay, updateMute, init, presence, fitCanvas, isTouch, Scores, bindControls };
 })();

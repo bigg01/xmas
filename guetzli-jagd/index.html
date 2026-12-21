@@ -435,6 +435,7 @@
     <script src="game.js?v=20261212-7"></script>
     <script>(() => { const f = () => document.documentElement.style.setProperty('--app-h', innerHeight + 'px'); f(); addEventListener('resize', f); addEventListener('orientationchange', () => setTimeout(f, 250)); })();</script>
     <script>try { if (!sessionStorage.getItem('played.guetzli-jagd')) { sessionStorage.setItem('played.guetzli-jagd', '1'); fetch('/api/plays?game=guetzli-jagd', { method: 'POST', keepalive: true }).catch(() => {}); } } catch { /* private mode */ }</script>
+    <script>(() => { let id; try { id = sessionStorage.getItem('presence.id'); } catch { /* private mode */ } if (!id) { id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); try { sessionStorage.setItem('presence.id', id); } catch { /* ignore */ } } const url = `/api/presence?id=${id}&game=guetzli-jagd`; const ping = () => { if (!document.hidden) fetch(url, { method: 'POST', keepalive: true }).catch(() => {}); }; const leave = () => { try { navigator.sendBeacon(url + '&leave=1'); } catch { /* ignore */ } }; ping(); setInterval(ping, 30000); document.addEventListener('visibilitychange', () => (document.hidden ? leave() : ping())); addEventListener('pagehide', leave); })();</script>
     <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
