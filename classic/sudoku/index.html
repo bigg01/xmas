@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Stärne-Sudoku: immer neui Sudokus mit eidütiger Lösig, vier Stufe, Notize, Zrugg und Tipps">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🔢 Stärne-Sudoku</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        html, body { overflow: auto; }
+        #app { height: auto; min-height: var(--app-h, 100dvh); }
+        .stage { align-items: flex-start; touch-action: auto; flex: 1 0 auto; }
+        .wrap { width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+        #board { --s: min(calc((100vw - 24px) / 9), calc((var(--app-h, 100dvh) - 300px) / 9), 52px); display: grid; grid-template-columns: repeat(9, var(--s)); grid-template-rows: repeat(9, var(--s)); align-self: center; background: #fffdf5; border: 3px solid #1a237e; border-radius: 8px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+        .cell { font: inherit; font-size: calc(var(--s) * 0.58); font-weight: 600; color: #1565c0; background: #fffdf5; border: 0; border-right: 1px solid #b0bec5; border-bottom: 1px solid #b0bec5; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; transition: background 0.15s; }
+        .cell.br { border-right: 2px solid #1a237e; }
+        .cell.bb { border-bottom: 2px solid #1a237e; }
+        .cell.given { color: #212121; font-weight: 700; }
+        .cell.peer { background: #e8eef8; }
+        .cell.same { background: #c5d8f5; }
+        .cell.sel { background: #ffe082; }
+        .cell.bad { color: #d50000; background: #ffebee; }
+        .cell.sel.bad { background: #ffcdd2; }
+        .cell.flash { background: #b9f6ca; }
+        .notes { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; height: 100%; font-size: calc(var(--s) * 0.24); color: #546e7a; font-weight: 600; line-height: 1; }
+        .notes i { font-style: normal; display: flex; align-items: center; justify-content: center; }
+        #pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
+        .num { position: relative; font: inherit; font-size: 24px; font-weight: 700; padding: 8px 0 12px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; touch-action: manipulation; }
+        .num small { position: absolute; bottom: 1px; left: 0; right: 0; font-size: 10px; color: #90a4ae; font-weight: 400; }
+        .num.full { opacity: 0.3; }
+        .num:active { background: rgba(255,213,79,0.3); }
+        .tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+        .tool { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06); color: #fff; cursor: pointer; }
+        .tool.on { border-color: var(--gold); background: rgba(255,213,79,0.2); }
+        .lvls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(320px, 90%); }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiel</a>
+            <div class="title">Stärne-Sudoku</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Stufe</span><span class="value" id="hudLevel">–</span></div>
+            <div class="stat"><span class="label">Zyt</span><span class="value" id="hudTime">0:00</span></div>
+            <div class="stat"><span class="label">Fehler</span><span class="value" id="hudMist">0</span></div>
+            <div class="stat"><span class="label">Tipps</span><span class="value" id="hudHints">0</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="wrap">
+                <div id="board"></div>
+                <div id="pad"></div>
+                <div class="tools">
+                    <button class="tool" id="undoBtn">↶ Zrugg</button>
+                    <button class="tool" id="eraseBtn">⌫ Lösche</button>
+                    <button class="tool" id="notesBtn">✏️ Notize: uus</button>
+                    <button class="tool" id="autoBtn">🗒️ Alli Notize</button>
+                    <button class="tool" id="hintBtn">💡 Tipp</button>
+                    <button class="tool" id="menuBtn">☰ Neus Sudoku</button>
+                </div>
+            </div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Stärne-Sudoku 🔢</h2>
+                <p>Füll jedi Zeile, jedi Spalte und jedes 3×3-Fäld mit de Zahle 1 bis 9 – jedi Zahl nur einisch. Jedes Sudoku isch neu und het genau ei Lösig.</p>
+                <button class="btn" id="resumeBtn" hidden>▶ Wiiterspiele</button>
+                <div class="lvls">
+                    <button class="btn secondary" data-level="0">🌱 Liecht</button>
+                    <button class="btn secondary" data-level="1">⭐ Mittel</button>
+                    <button class="btn secondary" data-level="2">🔥 Schwer</button>
+                    <button class="btn secondary" data-level="3">🧠 Experte</button>
+                </div>
+                <p class="muted">Pünkt: je schwerer und schneller, desto meh. Fehler und Tipps choschted Pünkt. Taste 1–9, Pfiil, N für Notize, Z für zrugg.</p>
+                <p class="muted" id="record"></p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Glöst!</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Neus Sudoku</button>
+                    <a class="btn secondary" href="../../">Alli Spiel</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=6"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>

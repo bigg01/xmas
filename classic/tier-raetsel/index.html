@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Tierrätsel: Es Bild wird Pixel für Pixel schärfer – weles Tier isch das?">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🐾 Tierrätsel: Wer bin ich?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        html, body { overflow: auto; }
+        #app { height: auto; min-height: var(--app-h, 100dvh); }
+        .stage { align-items: flex-start; touch-action: auto; flex: 1 0 auto; }
+        .card { width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 16px; background: var(--panel); border: 2px solid rgba(255,213,79,0.3); }
+        .qtop { display: flex; justify-content: space-between; font-size: 13px; color: #90a4ae; }
+        .qtop .lvl { color: var(--ice); }
+        .timebar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.1); overflow: hidden; }
+        .timebar div { height: 100%; width: 100%; background: linear-gradient(90deg, #66bb6a, #ffd54f); }
+        .picwrap { position: relative; align-self: center; width: min(78vw, 46vh, 340px); aspect-ratio: 1; }
+        #pic { width: 100%; height: 100%; border-radius: 14px; image-rendering: pixelated; box-shadow: 0 0 0 3px rgba(255,213,79,0.5), 0 8px 24px rgba(0,0,0,0.5); }
+        .pot { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 10px; background: rgba(0,0,0,0.55); color: var(--gold); font-weight: 700; font-size: 14px; }
+        .prompt { font-size: 19px; font-weight: 600; text-align: center; color: var(--gold); }
+        .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 6px; }
+        .opt { position: relative; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; min-height: 52px; border-radius: 12px; border: 3px solid rgba(255,255,255,0.2); background: #fffdf5; color: #263238; touch-action: manipulation; }
+        .opt .key { position: absolute; top: -9px; left: -7px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #2a1a00; background: var(--gold); }
+        .opt:hover:not(:disabled) { border-color: var(--gold); }
+        .opt.right { border-color: #00c853; box-shadow: 0 0 0 3px rgba(0,200,83,0.4); }
+        .opt.wrong { border-color: #ff1744; opacity: 0.55; text-decoration: line-through; }
+        .opt:disabled { cursor: default; }
+        .result { min-height: 24px; text-align: center; font-weight: 700; font-size: 17px; }
+        .result.ok { color: #69f0ae; } .result.bad { color: #ff8a80; }
+        #nextBtn { align-self: center; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiel</a>
+            <div class="title">Tierrätsel</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Pünkt</span><span class="value" id="hudScore">0</span></div>
+            <div class="stat"><span class="label">Erraate</span><span class="value" id="hudRight">0/0</span></div>
+            <div class="stat"><span class="label">Serie</span><span class="value" id="hudStreak">0</span></div>
+            <div class="stat"><span class="label">Rekord</span><span class="value" id="hudBest">0</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="card">
+                <div class="qtop"><span id="qNum">Tier 1 vo 10</span><span class="lvl" id="qLevel"></span></div>
+                <div class="timebar"><div id="timeBar"></div></div>
+                <div class="prompt">Weles Tier isch das?</div>
+                <div class="picwrap"><canvas id="pic"></canvas><span class="pot" id="pot"></span></div>
+                <div class="opts" id="opts"></div>
+                <div class="result" id="result"></div>
+                <button class="btn" id="nextBtn" hidden>Nächschts Tier ➜</button>
+            </div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Wer bin ich? 🐾</h2>
+                <p>Es Tierbild chunnt zerscht nur us es paar grosse Pixel – und wird Schritt für Schritt schärfer. Weles Tier isch das? Je früehner du s weisch, desto meh Pünkt!</p>
+                <div class="how" style="display:grid;grid-template-columns:auto 1fr;gap:4px 10px;text-align:left;max-width:400px;font-size:14px;color:#cfd8dc">
+                    <span>🟩</span><span>Bis 100 Pünkt pro Tier, je früehner desto meh</span>
+                    <span>❌</span><span>Falsch tippt: −25 Pünkt und s Bild wird schneller schärfer</span>
+                    <span>🔥</span><span>Serie-Bonus für mehreri richtigi hindereinand</span>
+                    <span>🐘</span><span>10 Tier pro Rundi, vo liecht bis schwierig</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Los gaht’s</button>
+                <p class="muted">Taste A–D oder 1–4, Enter für s nächschte Tier.</p>
+                <p class="muted" id="record"></p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Uswertig</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <a class="btn secondary" href="../../">Alli Spiel</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=6"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>

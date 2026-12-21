@@ -75,6 +75,9 @@ var knownGames = map[string]bool{
 	"formel1-million":      true,
 	"zueri-million":        true,
 	"marken-million":       true,
+	"tier-raetsel":         true,
+	"sudoku":               true,
+	"wichtel-suechi":       true,
 	"business-english":     true,
 }
 

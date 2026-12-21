@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Wo isch de Wichtel? Find de gsuechti Wichtel im Gwimmel vom Wiehnachtsmärt, Schlittelhang und de Iisbahn">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🔍 Wo isch de Wichtel?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage { flex-direction: column; align-items: stretch; gap: 6px; padding-bottom: 6px; }
+        .bar { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: var(--panel); border: 2px solid rgba(255,213,79,0.35); }
+        #wanted { width: 64px; height: 64px; border-radius: 10px; border: 3px solid #8d6e63; flex: none; }
+        .bar .txt { flex: 1; min-width: 0; }
+        .bar .txt b { display: block; color: var(--gold); font-size: 17px; }
+        .bar .txt span { font-size: 12px; color: #90a4ae; }
+        .bar .tools { display: flex; gap: 6px; }
+        .bar .tools button { font: inherit; font-size: 18px; width: 42px; height: 42px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; }
+        .bar .tools button:disabled { opacity: 0.35; cursor: default; }
+        .view { position: relative; flex: 1; min-height: 240px; border-radius: 12px; overflow: hidden; border: 2px solid rgba(255,255,255,0.15); }
+        #scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+        #penalty { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-size: 34px; font-weight: 700; color: #ff5252; text-shadow: 0 2px 6px #000; opacity: 0; pointer-events: none; }
+        #penalty.show { animation: pen 0.9s ease-out; }
+        @keyframes pen { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); } 100% { opacity: 0; transform: translate(-50%, -120%) scale(1); } }
+        #hudTime.low { color: #ff5252; }
+        .portrait-big { width: 120px; height: 120px; border-radius: 14px; border: 4px solid #8d6e63; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiel</a>
+            <div class="title">Wo isch de Wichtel?</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Pünkt</span><span class="value" id="hudScore">0</span></div>
+            <div class="stat"><span class="label">Bild</span><span class="value" id="hudLevel">1</span></div>
+            <div class="stat"><span class="label">Gfunde</span><span class="value" id="hudFound">0</span></div>
+            <div class="stat"><span class="label">Zyt</span><span class="value" id="hudTime">0 s</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="bar">
+                <canvas id="wanted"></canvas>
+                <div class="txt"><b>Gsuecht: dä Wichtel!</b><span id="sceneName">Gnau gliich aagleit – Huet, Farb, Schal, Bart und was er treit.</span></div>
+                <div class="tools">
+                    <button id="zoomOut" aria-label="Verchliinere">➖</button>
+                    <button id="zoomIn" aria-label="Vergrössere">➕</button>
+                    <button id="hintBtn" aria-label="Tipp">💡</button>
+                </div>
+            </div>
+            <div class="view"><canvas id="scene"></canvas><div id="penalty"></div></div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Wo isch de Wichtel? 🔍</h2>
+                <p>Im Gwimmel isch genau ein Wichtel, wo gnau so uusgseht wie uf em Fahndigsbild: gliiche Huet, gliichi Farbe, gliiche Schal, Bart ja oder nei und s gliiche Ding i de Hand. Aber Achtig – vill Doppelgänger händ fascht alles gliich!</p>
+                <div class="how" style="display:grid;grid-template-columns:auto 1fr;gap:4px 10px;text-align:left;max-width:420px;font-size:14px;color:#cfd8dc">
+                    <span>🖐️</span><span>Zieh zum Verschiebe, zwei Finger, Mausrad oder ➕/➖ zum Zoome</span>
+                    <span>👆</span><span>Tipp uf de Wichtel, wenn du ihn gfunde hesch</span>
+                    <span>❌</span><span>Falsch tippt: −5 Sekunde · 💡 Tipp: −10 Sekunde</span>
+                    <span>🏘️</span><span>Jedes Bild meh Lüüt und meh Doppelgänger</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Suech-Spiel starte</button>
+                <p class="muted" id="record"></p>
+            </section>
+            <section class="overlay" id="levelOverlay">
+                <h2 id="levelTitle">Gfunde!</h2>
+                <p id="levelText"></p>
+                <button class="btn" id="nextBtn">▶ Nächschts Bild</button>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Zyt um!</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <a class="btn secondary" href="../../">Alli Spiel</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=6"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>
