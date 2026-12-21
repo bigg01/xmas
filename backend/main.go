@@ -81,6 +81,7 @@ var knownGames = map[string]bool{
 	"wiehnachts-puzzle":    true,
 	"raetsel-chischte":     true,
 	"bud-spencer-million":  true,
+	"staerne-rad":          true,
 	"business-english":     true,
 }
 

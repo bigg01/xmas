@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Stärne-Rad: Dräie, Buechstabe rate, Vokal chaufe und de Spruch löse – gäge de Samichlaus und s Christchindli">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🎡 Stärne-Rad</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        html, body { overflow: auto; }
+        #app { height: auto; min-height: var(--app-h, 100dvh); }
+        .stage { flex-direction: column; align-items: stretch; justify-content: flex-start; touch-action: auto; flex: 1 0 auto; gap: 8px; padding-top: 4px; }
+        .wrap { width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+        #players { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .pl { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 6px; padding: 6px 8px; border-radius: 12px; background: var(--panel); border: 2px solid rgba(255,255,255,0.1); font-size: 13px; }
+        .pl .ic { grid-row: 1 / 4; font-size: 26px; align-self: center; }
+        .pl .rm { color: var(--gold); font-weight: 700; font-size: 16px; }
+        .pl .bk { color: #90a4ae; font-size: 11px; }
+        .pl.on { border-color: var(--gold); box-shadow: 0 0 12px rgba(255,213,79,0.35); }
+        .boardbox { padding: 10px; border-radius: 14px; background: linear-gradient(#0d47a1, #0a2f6b); border: 3px solid #ffd54f; }
+        #cat { text-align: center; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+        #board { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
+        .word { display: flex; gap: 3px; }
+        .tile { width: clamp(20px, 5.6vw, 34px); height: clamp(28px, 7.6vw, 44px); border-radius: 4px; background: #fffdf5; color: #0d1b3d; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: clamp(15px, 4.4vw, 24px); box-shadow: inset 0 -3px 0 rgba(0,0,0,0.15); }
+        .tile:not(.open) { background: #e0f2f1; }
+        .tile.punct { background: transparent; color: #fff; box-shadow: none; }
+        .tile.flip { animation: flip 0.5s; background: #fff59d; }
+        @keyframes flip { 0% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
+        .mid { display: flex; gap: 10px; align-items: center; }
+        #wheelBox { width: min(42vw, 230px); flex: none; }
+        #wheel { width: 100%; aspect-ratio: 1; display: block; }
+        .side { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        #msg { min-height: 44px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.06); font-size: 15px; line-height: 1.3; }
+        .acts { display: flex; flex-direction: column; gap: 6px; }
+        .act { font: inherit; font-size: 15px; font-weight: 600; padding: 10px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; touch-action: manipulation; }
+        .act.main { background: linear-gradient(#e53935, #b71c1c); border-color: #ffcdd2; }
+        .act:disabled { opacity: 0.35; cursor: default; }
+        #keys { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+        .key { font: inherit; font-size: 17px; font-weight: 700; padding: 8px 0; border-radius: 8px; border: 0; background: #eceff1; color: #263238; cursor: pointer; touch-action: manipulation; }
+        .key.vowel { background: #bbdefb; }
+        .key:disabled { opacity: 0.3; cursor: default; }
+        .key.used { opacity: 0.12; }
+        .usedline { font-size: 12px; color: #90a4ae; text-align: center; }
+        #solveIn { font: inherit; font-size: 18px; padding: 10px; border-radius: 10px; border: 2px solid var(--gold); width: min(420px, 90%); text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiel</a>
+            <div class="title">Stärne-Rad</div>
+            <span class="spacer"></span>
+        </header>
+        <main class="stage" id="stage">
+            <div class="wrap">
+                <div id="players"></div>
+                <div class="boardbox"><div id="cat">Kategorie</div><div id="board"></div></div>
+                <div class="mid">
+                    <div id="wheelBox"><canvas id="wheel"></canvas></div>
+                    <div class="side">
+                        <div class="usedline"><span id="roundNo">Rundi 1 vo 3</span> · bruucht: <span id="used">–</span></div>
+                        <div id="msg"></div>
+                        <div class="acts">
+                            <button class="act main" id="spinBtn">🎡 Dräie</button>
+                            <button class="act" id="buyBtn">🅰 Vokal chaufe</button>
+                            <button class="act" id="solveBtn">💡 Löse</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="keys"></div>
+                <div style="display:flex;justify-content:flex-end"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+            </div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Stärne-Rad 🎡</h2>
+                <p>Du gäge de 🎅 Samichlaus und s 👼 Christchindli: Dräi s Rad, rat en Konsonant – für jede Treffer gits de Betrag. Vokal chosted 250 Fr. Wer de Spruch löst, chunnt s Rundegeld uf d Kasse (mindestens 1000 Fr.).</p>
+                <div class="how" style="display:grid;grid-template-columns:auto 1fr;gap:4px 10px;text-align:left;max-width:420px;font-size:14px;color:#cfd8dc">
+                    <span>⚫</span><span>Chole: s Rundegeld isch weg</span>
+                    <span>⛔</span><span>Usgsetzt: de Nächscht isch dra</span>
+                    <span>⭐</span><span>2000 Fr. pro Buechstabe – wenn s Glück will</span>
+                    <span>🏁</span><span>3 Runde – wer am meischte uf de Kasse het, gwünnt</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Los gaht’s</button>
+                <p class="muted">Buechstabe au mit de Tastatur. Umlut Ä Ö Ü zelled als eigeti Buechstabe.</p>
+                <p class="muted" id="record"></p>
+            </section>
+            <section class="overlay" id="solveOverlay">
+                <h2>Löse 💡</h2>
+                <p>Schriib de ganz Spruch:</p>
+                <input id="solveIn" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                <div class="row"><button class="btn" id="solveOk">✔ Löse</button><button class="btn secondary" id="solveCancel">Abbräche</button></div>
+            </section>
+            <section class="overlay" id="roundOverlay">
+                <h2 id="roundTitle">Rundi glöst!</h2>
+                <p id="roundText"></p>
+                <button class="btn" id="nextRoundBtn">▶ Nächschti Rundi</button>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Uswertig</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <a class="btn secondary" href="../../">Alli Spiel</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=7"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>
