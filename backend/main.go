@@ -80,6 +80,7 @@ var knownGames = map[string]bool{
 	"wichtel-suechi":       true,
 	"wiehnachts-puzzle":    true,
 	"raetsel-chischte":     true,
+	"bud-spencer-million":  true,
 	"business-english":     true,
 }
 

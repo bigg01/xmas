@@ -9,7 +9,7 @@ const GAMES = [
     'chlaetter-chindli', 'grittibaenz-huepfer', 'iispalast', 'guetzli-memory', 'schlittelbahn',
     'chugle-match', 'schneeballwurf', 'schneeballschlacht', 'schlittespur', 'guetzli-rally',
     'schneeball-pingpong', 'guetzli-tictactoe', 'chlaus-chlapf', 'wiehnachts-muehli', 'gimpeli-jagd',
-    'wiehnachts-woertli', 'bob-rennen', 'wiehnachts-solitaer', 'paeckli-pack', 'staerne-schlitte', 'galaxie-post', 'superhelde-quiz', 'wiehnachts-million', 'it-million', 'ki-million', 'auto-million', 'business-english', 'film-million', 'wiehnachts-suechbild', 'luchswiese-million', 'wichtel-waeg', 'gschaenkli-schiebe', 'logik-test', 'musik-million', 'physik-million', 'formel1-million', 'zueri-million', 'marken-million', 'tier-raetsel', 'sudoku', 'wichtel-suechi', 'wiehnachts-puzzle', 'raetsel-chischte',
+    'wiehnachts-woertli', 'bob-rennen', 'wiehnachts-solitaer', 'paeckli-pack', 'staerne-schlitte', 'galaxie-post', 'superhelde-quiz', 'wiehnachts-million', 'it-million', 'ki-million', 'auto-million', 'business-english', 'film-million', 'wiehnachts-suechbild', 'luchswiese-million', 'wichtel-waeg', 'gschaenkli-schiebe', 'logik-test', 'musik-million', 'physik-million', 'formel1-million', 'zueri-million', 'marken-million', 'tier-raetsel', 'sudoku', 'wichtel-suechi', 'wiehnachts-puzzle', 'raetsel-chischte', 'bud-spencer-million',
 ];
 const PRECACHE = [
     '/', '/bestenliste/', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png',
