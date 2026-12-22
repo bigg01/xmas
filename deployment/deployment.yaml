@@ -38,6 +38,11 @@ spec:
             cpu: "500m"
         ports:
         - containerPort: 8080
+        # keep serving while the ingress takes the pod out of rotation (avoids 502s during a rollout)
+        lifecycle:
+          preStop:
+            exec:
+              command: ["sleep", "5"]
         readinessProbe:
           httpGet:
             path: /
