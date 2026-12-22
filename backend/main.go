@@ -83,6 +83,7 @@ var knownGames = map[string]bool{
 	"bud-spencer-million":  true,
 	"staerne-rad":          true,
 	"star-wars-million":    true,
+	"serien-million":       true,
 	"business-english":     true,
 }
 
