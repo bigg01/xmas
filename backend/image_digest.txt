@@ -1,1 +1,1 @@
-ghcr.io/bigg01/santa-backend@sha256:568ce4bbfaee44eabb148c95baebc45a5f779d349c5ebac38cd06924a5f5b9d7
+ghcr.io/bigg01/santa-backend@sha256:993d98a87c92f6d40bf63d2a41710d4f30e1d1f8a4ea09c779dfb56765d2d13c
