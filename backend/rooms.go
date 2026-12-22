@@ -42,6 +42,7 @@ var roomGames = map[string]bool{
 	"wiehnachts-dame":     true,
 	"chlaus-chlapf":       true,
 	"wiehnachts-muehli":   true,
+	"schiffli-versaenke":  true,
 }
 
 type room struct {

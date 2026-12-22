@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Schiffli versänke uf em Wintersee – gäge de Computer oder online">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>⛴️ Schiffli versänke</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .stage { flex-direction: column; gap: 6px; max-width: 900px; }
+        .stage canvas { border-radius: 8px; box-shadow: 0 0 0 3px rgba(179,229,252,0.45), 0 6px 18px rgba(0,0,0,0.5); touch-action: none; }
+        #enemy { cursor: crosshair; }
+        .boards { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+        .boards.wide { flex-direction: row; align-items: flex-end; gap: 18px; }
+        .box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .box[hidden] { display: none; }
+        .box .cap { font-size: 12px; line-height: 16px; color: var(--ice); }
+        .status { font-size: 17px; font-weight: 600; min-height: 1.4em; text-align: center; color: var(--snow); }
+        .tools { display: flex; gap: 10px; justify-content: center; padding-bottom: 6px; }
+        .tools[hidden] { display: none; }
+        .tools .btn { font-size: 17px; padding: 10px 22px; }
+        .hud .turn { color: var(--snow); }
+        .hud .turn.active { color: #69f0ae; text-shadow: 0 0 8px rgba(105,240,174,0.7); }
+        .choice { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+        .modes { display: flex; flex-direction: column; gap: 8px; width: min(280px, 100%); }
+        .modes .btn { width: 100%; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">Schiffli versänke</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label" id="n0">Du</span><span class="value turn" id="s0">⛴ 5</span></div>
+            <div class="stat"><span class="label">Schneebäll</span><span class="value" id="shots">0</span></div>
+            <div class="stat"><span class="label" id="n1">Computer</span><span class="value turn" id="s1">⛴ 5</span></div>
+            <div class="buttons"><button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button></div>
+        </div>
+        <main class="stage" id="stage">
+            <div class="status" id="status" aria-live="polite"></div>
+            <div class="boards" id="boards">
+                <div class="box" id="enemyBox"><span class="cap">🎯 Gägnerische See</span><canvas id="enemy" aria-label="Gägnerische See"></canvas></div>
+                <div class="box"><span class="cap">⛴️ Dini Flotte</span><canvas id="own" aria-label="Dini Flotte"></canvas></div>
+            </div>
+            <div class="tools" id="tools" hidden>
+                <button class="btn secondary" id="mixBtn">🎲 Mische</button>
+                <button class="btn" id="readyBtn">✅ Parat!</button>
+            </div>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Schiffli versänke ⛴️</h2>
+                <p>Uf em Wintersee verstecked sich füf Schiff. Find s mit Schneebäll, bevor dini Flotte undergaht!</p>
+                <div class="how">
+                    <span>🎯</span><span>Troffe? Denn dörfsch grad nomal</span>
+                    <span>🌊</span><span>Schiff berüehred sich nie, au nöd über s Egg</span>
+                </div>
+                <div class="choice">
+                    <span class="label muted">Computer</span>
+                    <div class="seg" id="diffSeg"><button data-v="0">Liecht</button><button data-v="1">Mittel</button><button data-v="2">Schwär</button></div>
+                </div>
+                <div class="modes">
+                    <button class="btn" id="cpuBtn">🤖 Gäge de Computer</button>
+                    <button class="btn secondary" id="onlineBtn">🌐 Online gäge öpper</button>
+                </div>
+                <p class="muted" id="record"></p>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Fertig!</h2>
+                <div class="big" id="overScore"></div>
+                <p id="overText"></p>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <button class="btn secondary" id="menuBtn">Menü</button>
+                </div>
+            </section>
+        </main>
+        <div class="row" style="justify-content:center;margin:6px 0 10px"><button class="btn secondary small" id="quitBtn" hidden>⏹ Ufhöre</button></div>
+    </div>
+    <script src="../shared/kit.js?v=7"></script>
+    <script src="../shared/online.js?v=1"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>
