@@ -230,6 +230,8 @@ const Kit = (() => {
             row.append(input, btn);
             form.appendChild(row);
             el.insertBefore(form, ol);
+            // keep the games' keyboard shortcuts away while typing the name
+            for (const ev of ['keydown', 'keyup']) form.addEventListener(ev, e => e.stopPropagation());
             form.addEventListener('submit', async e => {
                 e.preventDefault();
                 const name = input.value.trim().slice(0, 15);

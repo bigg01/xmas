@@ -18,7 +18,7 @@ const DRAW_AFTER = 50;            // moves without a capture
 const game = {
     mode: 'cpu', diff: store.get('dame.diff', 1),
     board: [], turn: 0, sel: -1, moves: 0, quiet: 0, last: null, win: -1,
-    names: ['Du', 'Computer'], net: null, me: 0, flip: false, cpuTimer: null,
+    names: ['Du', 'Computer'], net: null, me: 0, flip: false, cpuTimer: null, endTimer: null,
 };
 
 function initialBoard() {
@@ -142,6 +142,7 @@ function cpuMove() {
 function startMatch(mode, net) {
     Sound.unlock();
     clearTimeout(game.cpuTimer);
+    clearTimeout(game.endTimer);
     game.mode = mode;
     game.net = net || null;
     game.me = net ? net.you : 0;
@@ -177,7 +178,7 @@ function doMove(m) {
 function end(w) {
     game.win = w;
     const mine = game.mode === 'duo' || w === game.me;
-    setTimeout(() => {
+    game.endTimer = setTimeout(() => {
         const left = count(game.board, game.me);
         if (game.mode === 'cpu') {
             const pts = w === 0 ? DIFFS[game.diff].bonus + left * 80 + Math.max(0, 60 - game.moves) * 10 : 0;
@@ -279,6 +280,7 @@ function quit() {
 }
 
 function toMenu() {
+    clearTimeout(game.endTimer);
     game.mode = 'cpu';
     game.flip = false;
     game.me = 0;

@@ -11,7 +11,3 @@ image_digest.txt
 Makefile
 *.md
 .push-digest
-# disabled games (files kept in the repo; remove these lines to re-enable)
-classic/wiehnachts-dame
-classic/silvesterlauf
-classic/gschaenkli-turm

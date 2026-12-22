@@ -158,7 +158,7 @@ function update(dt) {
 }
 
 // --------------------------------------------------------------------------
-function resize() { view = Kit.fitCanvas(canvas, stage, W, H); }
+function resize() { view = Kit.fitCanvas(canvas, stage, W, H); render(); }     // resizing clears the canvas
 
 function drawPresent(x, y, w, color, bow) {
     const [box, ribbon] = color;
@@ -271,10 +271,12 @@ stage.addEventListener('pointerdown', e => {
     drop();
 });
 document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;          // typing the name for the leaderboard
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown') {
         e.preventDefault();
+        if (e.repeat) return;
         if (game.state === 'play') drop();
-        else newGame();
+        else if (document.querySelector('.overlay.show')) newGame();    // not while the tower is still falling
     }
 });
 $('playBtn').addEventListener('click', newGame);

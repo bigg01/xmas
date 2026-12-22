@@ -161,7 +161,7 @@ function firework(x, y) {
 // --------------------------------------------------------------------------
 // Rendering
 // --------------------------------------------------------------------------
-function resize() { view = Kit.fitCanvas(canvas, stage, W, H, 10); }
+function resize() { view = Kit.fitCanvas(canvas, stage, W, H, 10); render(); }     // resizing clears the canvas
 function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
 
 // deterministic pseudo random per house index
@@ -370,6 +370,7 @@ function updateHud() {
 // --------------------------------------------------------------------------
 const KEYS = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'jump', w: 'jump', W: 'jump', ' ': 'jump' };
 document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;          // typing the name for the leaderboard
     const k = KEYS[e.key];
     if (!k) return;
     e.preventDefault();
