@@ -87,6 +87,7 @@ var knownGames = map[string]bool{
 	"rock-million":         true,
 	"schiffli-versaenke":   true,
 	"schneeball-flipper":   true,
+	"gloeggli-konzert":     true,
 	"business-english":     true,
 }
 

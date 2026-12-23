@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="gsw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Glöggli-Konzert – lüüt d Glöggli im Takt zu bekannte Wiehnachtslieder">
+    <meta name="theme-color" content="#0a1230">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Wiehnachtsspiele">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <title>🔔 Glöggli-Konzert</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/games.css?v=4">
+    <link rel="stylesheet" href="../shared/scores.css?v=1">
+    <style>
+        .songs { display: grid; gap: 6px; width: min(100%, 360px); }
+        .songs button { font: inherit; font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; padding: 9px 14px; border-radius: 12px; border: 1px solid rgba(255,213,79,0.4); background: rgba(255,255,255,0.08); color: var(--snow); cursor: pointer; touch-action: manipulation; text-align: left; }
+        .songs button:active { background: rgba(255,213,79,0.3); }
+        .songs .stars { color: var(--gold); white-space: nowrap; }
+        .link { font: inherit; font-size: 13px; color: var(--ice); background: none; border: none; text-decoration: underline; cursor: pointer; padding: 6px; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top">
+            <a class="back" href="../../">⬅ Alli Spiele</a>
+            <div class="title">Glöggli-Konzert</div>
+            <span class="spacer"></span>
+        </header>
+        <div class="hud">
+            <div class="stat"><span class="label">Pünkt</span><span class="value" id="hudScore">0</span></div>
+            <div class="stat"><span class="label">Serie</span><span class="value" id="hudCombo">0</span></div>
+            <div class="stat"><span class="label">Lied</span><span class="value" id="hudSong">1</span></div>
+            <div class="stat"><span class="label">Rekord</span><span class="value" id="hudBest">0</span></div>
+            <div class="buttons">
+                <button class="icon-btn" id="muteBtn" aria-label="Ton ii/uus">🔊</button>
+                <button class="icon-btn" id="pauseBtn" aria-label="Pause">⏸</button>
+            </div>
+        </div>
+        <main class="stage" id="stage">
+            <canvas id="game" aria-label="Spielfeld"></canvas>
+            <section class="overlay show" id="titleOverlay">
+                <h2>Glöggli-Konzert 🔔</h2>
+                <p>Lüüt s richtige Glöggli, wenn d Chugle druf landet – du spielsch d Melodie sälber!</p>
+                <div class="how">
+                    <span>🎵</span><span>Gnau im Takt git meh Pünkt, langi Serie zählt bis ×4</span>
+                    <span>〰️</span><span>Langi Tön: drucke und hebe</span>
+                    <span>⭐</span><span>Goldigi Chugle: 1000 Pünkt extra</span>
+                    <span>😴</span><span>Bi z vill Fehler schlaft s Publikum ii</span>
+                </div>
+                <button class="btn" id="playBtn">▶ Konzert</button>
+                <button class="btn secondary" id="practiceBtn">🎼 Es Lied üebe</button>
+                <p class="muted" id="hint">Taschte D F J K oder 1 2 3 4 · P Pause · am beschte mit Ton</p>
+            </section>
+            <section class="overlay" id="practiceOverlay">
+                <h2>Üebe</h2>
+                <div class="seg" id="levelSeg">
+                    <button data-level="0">Gmüetlich</button><button data-level="1">Lüpfig</button><button data-level="2">Wild</button>
+                </div>
+                <div class="songs" id="songList"></div>
+                <button class="btn secondary" id="backBtn">Zrugg</button>
+            </section>
+            <section class="overlay" id="pauseOverlay">
+                <h2>Pause</h2>
+                <button class="btn" id="resumeBtn">▶ Wiitermache</button>
+                <button class="btn secondary" id="quitBtn">Ufhöre</button>
+            </section>
+            <section class="overlay" id="overOverlay">
+                <h2 id="overTitle">Konzert fertig!</h2>
+                <div class="big" id="overScore">0</div>
+                <p id="overText"></p>
+                <button class="link" id="offsetBtn" hidden></button>
+                <div id="overScores"></div>
+                <div class="row">
+                    <button class="btn" id="againBtn">↻ Nomal</button>
+                    <button class="btn secondary" id="menuBtn">Menü</button>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../shared/kit.js?v=8"></script>
+    <script src="game.js?v=1"></script>
+    <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>
